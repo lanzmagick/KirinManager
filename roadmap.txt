@@ -5,10 +5,10 @@ Status: [TODO] not started | [WIP] in progress | [DONE] implemented and verified
 
 PHASE 0 — FOUNDATION
 [DONE] Create root repository structure and documentation.
-[DONE] Add Android Gradle project and Material 3 starter UI.
-[DONE] Add patch metadata API and catalog validator.
-[DONE] Add unit tests for catalog validation.
-[DONE] Add GitHub Actions build/test workflow.
+[WIP] Add Android Gradle project and Material 3 starter UI; awaiting a successful CI build.
+[WIP] Add patch metadata API and catalog validator; awaiting compile and unit-test verification.
+[WIP] Add unit tests for catalog validation; awaiting a successful test run.
+[WIP] Add GitHub Actions build/test workflow; awaiting the first successful workflow run.
 [TODO] Run first CI build and resolve any build or environment failures.
 
 PHASE 1 — MANAGER
