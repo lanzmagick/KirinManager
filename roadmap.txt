@@ -8,7 +8,7 @@ PHASE 0 — FOUNDATION
 [WIP] Add Android Gradle project and Material 3 starter UI; awaiting a successful CI build.
 [WIP] Add patch metadata API and catalog validator; awaiting compile and unit-test verification.
 [WIP] Add unit tests for catalog validation; awaiting a successful test run.
-[WIP] Add GitHub Actions build/test workflow; awaiting the first successful workflow run.
+[WIP] Fix Android SDK setup: remove the obsolete 'tools' package request and install platform-tools, Android 35 platform, and Build Tools 35.0.0 explicitly; awaiting CI verification.
 [TODO] Run first CI build and resolve any build or environment failures.
 
 PHASE 1 — MANAGER
