@@ -9,7 +9,8 @@ PHASE 0 — FOUNDATION
 [DONE] Add patch metadata API and catalog validator.
 [DONE] Add unit tests for catalog validation.
 [DONE] Fix Android SDK setup by installing platform-tools and Android 35 / Build Tools 35.0.0 explicitly.
-[DONE] Verify CI run #4: unit tests and debug APK assembly passed.
+[DONE] Verify CI run #4 and #5: unit tests and debug APK assembly passed.
+[DONE] Publish successful main-branch test builds to the GitHub Release named testing.
 
 PHASE 1 — MANAGER
 [WIP] Import a single APK through Android Storage Access Framework and copy it into private app storage.
@@ -18,14 +19,13 @@ PHASE 1 — MANAGER
 [TODO] Device validation: valid APK, malformed file, picker cancellation, low storage, and removal.
 [TODO] Persist package inventory metadata and improve duplicate/version grouping.
 [TODO] Add package compatibility status for available patch catalogs.
-[TODO] Patch Manager with Simple Mode and Expert Mode.
-[TODO] Patch compatibility, dependency, conflict, and selection states.
-[TODO] Patch source manager with refresh, enable/disable, and trust metadata.
-[TODO] Persist user preferences and signing configuration.
+[WIP] Define catalog schema v1, validate catalog metadata, and preview dependency-aware patch plans.
+[TODO] Complete Patch Sources UI and persistent source management.
+[TODO] Complete Patch Manager Simple Mode and Expert Mode.
+[TODO] Connect selected patch plans to a reviewed patch execution backend.
 
 PHASE 2 — PATCH ENGINE
-[TODO] Versioned patch manifest schema.
-[TODO] Deterministic patch planning and dependency resolution.
+[WIP] Implement bounded catalog parsing, ID/dependency/conflict validation, source URL validation, and dependency-first plan resolution.
 [TODO] Select and integrate a license-compatible DEX/resource patch backend.
 [TODO] Patch execution with progress, cancellation, and safe temporary workspaces.
 [TODO] Output validation and clear failure diagnostics.
@@ -53,4 +53,4 @@ PHASE 5 — QUALITY AND RELEASE
 [TODO] Publish tested pre-release APK through GitHub Releases.
 
 Release gate:
-Do not mark a feature DONE until implementation, tests, error handling, device validation where applicable, and documentation are checked. APK transformation and installation are not implemented yet.
+Do not mark a feature DONE until implementation, tests, error handling, device validation where applicable, and documentation are checked. Catalog parsing and plan previews do not yet modify APK files.

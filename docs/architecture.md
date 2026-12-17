@@ -11,31 +11,39 @@ KirinManager is one Android app with separate internal responsibilities for Mana
 3. Android PackageManager inspects package identity, version, app label, split metadata, and signing certificates.
 4. The Manager lists imported packages and allows the user to remove its private copy.
 
-The import repository does not install, execute, or modify the original APK. It currently accepts single APK files only; split bundle extraction and package-set validation are future work.
+The importer currently accepts single APK files only. Split bundle extraction and package-set validation remain future work.
+
+## Patch catalog and planning
+
+1. A user adds a GitHub raw JSON catalog URL.
+2. The source manager accepts only HTTPS URLs on raw.githubusercontent.com and limits downloads to 1 MiB.
+3. Catalog schema v1 is parsed and validated. Patch IDs must be unique within a catalog, and dependency/conflict references must resolve.
+4. The user chooses an imported APK and selects compatible patch metadata.
+5. The planner checks target package/version, resolves dependencies, detects cycles and conflicts, and returns dependency-first order.
+
+Catalogs contain metadata only. They are untrusted input and cannot execute code. A successful plan is a preview, not an APK modification.
 
 ## Planned patching data flow
 
-1. Load patch metadata from configured sources.
-2. Resolve compatibility, dependencies, and conflicts.
-3. Build a deterministic patch plan for review.
-4. Execute through a reviewed patch backend.
-5. Rebuild and verify the output package.
-6. Sign with a user-controlled key and hand off to Android installation.
+1. Select and integrate a license-compatible DEX/resource patch backend.
+2. Execute a reviewed patch plan with progress, cancellation, and safe temporary workspaces.
+3. Rebuild and verify the output package.
+4. Sign with a user-controlled key and hand off to Android installation.
 
-The patch metadata validator exists, but APK transformation and installation are not implemented.
+APK transformation and installation are not implemented.
 
 ## Module boundaries
 
-- app: Android entry point, Manager navigation, and package import UI.
-- core/patch-api: stable patch metadata contracts.
-- core/patch-engine: metadata validation and future planning/execution orchestration.
-- features: Manager feature modules.
+- app: Android entry point, Manager navigation, package import, source manager, and patch selection.
+- core/patch-api: stable patch/source/catalog metadata contracts.
+- core/patch-engine: catalog parsing, validation, source URL validation, and patch plan resolution.
+- features: future Manager feature modules.
 - patches: catalog indexes and metadata.
 - patch-modules: patch-specific implementations.
 - integrations: external package/source and optional privilege integrations.
 
 ## Security
 
-Treat APK archives, remote catalogs, patch bundles, and patch implementations as untrusted. The importer limits file size, streams to private storage, validates package metadata through Android, and prevents filename traversal when removing imports. A future archive processor must additionally validate paths against traversal, bound decompression, verify package identity/signatures, and isolate temporary workspaces.
+Treat APK archives, remote catalogs, patch bundles, and patch implementations as untrusted. The importer limits file size, streams to private storage, validates package metadata through Android, and prevents filename traversal when removing imports. The source manager uses HTTPS, a host allowlist, timeouts, and a strict download-size limit.
 
 Never store private signing keys in the repository or CI logs. Before integrating upstream patch-engine code, inspect its exact license, preserve notices, and comply with source-distribution obligations.

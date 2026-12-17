@@ -1,9 +1,6 @@
 package com.lanzmagick.kirinmanager.patch.api
 
-/**
- * Metadata describing a patch for a target Android package.
- * This descriptor does not contain executable patch code.
- */
+/** Declarative metadata for a patch. This type never contains executable code. */
 data class PatchDescriptor(
     val id: String,
     val targetPackage: String,
@@ -13,4 +10,8 @@ data class PatchDescriptor(
     val supportedAppVersions: Set<String> = emptySet(),
     val dependencies: Set<String> = emptySet(),
     val enabledByDefault: Boolean = false,
+    val conflicts: Set<String> = emptySet(),
+    val category: String = "General",
+    val author: String = "",
+    val changelog: String = "",
 )
