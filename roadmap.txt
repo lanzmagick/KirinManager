@@ -5,20 +5,22 @@ Status: [TODO] not started | [WIP] in progress | [DONE] implemented and verified
 
 PHASE 0 — FOUNDATION
 [DONE] Create root repository structure and documentation.
-[WIP] Add Android Gradle project and Material 3 starter UI; awaiting a successful CI build.
-[WIP] Add patch metadata API and catalog validator; awaiting compile and unit-test verification.
-[WIP] Add unit tests for catalog validation; awaiting a successful test run.
-[WIP] Fix Android SDK setup: remove the obsolete 'tools' package request and install platform-tools, Android 35 platform, and Build Tools 35.0.0 explicitly; awaiting CI verification.
-[TODO] Run first CI build and resolve any build or environment failures.
+[DONE] Add Android Gradle project and Material 3 starter UI.
+[DONE] Add patch metadata API and catalog validator.
+[DONE] Add unit tests for catalog validation.
+[DONE] Fix Android SDK setup by installing platform-tools and Android 35 / Build Tools 35.0.0 explicitly.
+[DONE] Verify CI run #4: unit tests and debug APK assembly passed.
 
 PHASE 1 — MANAGER
-[TODO] Import APK through Android Storage Access Framework.
-[TODO] Inspect package name, version, signing certificate, SDK levels, and split structure.
-[TODO] App library with search, sort, package details, and safe removal.
+[WIP] Import APK through Android Storage Access Framework and copy it into private app storage.
+[WIP] Inspect package name, app label, version, split metadata, and signer SHA-256.
+[WIP] App Library list, package details, and safe removal.
+[TODO] Persist package inventory metadata and improve duplicate/version grouping.
+[TODO] Add package compatibility status for available patch catalogs.
 [TODO] Patch Manager with Simple Mode and Expert Mode.
 [TODO] Patch compatibility, dependency, conflict, and selection states.
 [TODO] Patch source manager with refresh, enable/disable, and trust metadata.
-[TODO] Persist settings and imported-package metadata.
+[TODO] Persist user preferences and signing configuration.
 
 PHASE 2 — PATCH ENGINE
 [TODO] Versioned patch manifest schema.
@@ -28,7 +30,6 @@ PHASE 2 — PATCH ENGINE
 [TODO] Output validation and clear failure diagnostics.
 
 PHASE 3 — PACKAGE PROCESSING
-[TODO] APK import and validation.
 [TODO] APKM/APKS/XAPK container inspection and split-set validation.
 [TODO] Rebuild and verify package output.
 [TODO] User-controlled APK signing.
@@ -51,4 +52,4 @@ PHASE 5 — QUALITY AND RELEASE
 [TODO] Publish tested pre-release APK through GitHub Releases.
 
 Release gate:
-Do not mark an item DONE until implementation, tests, error handling, and documentation are checked. The current repository is an initial scaffold, not a release-ready patcher.
+Do not mark an item DONE until implementation, tests, error handling, and documentation are checked. The app currently has an initial Manager scaffold and APK import/inspection implementation under CI verification; APK transformation is not implemented.
