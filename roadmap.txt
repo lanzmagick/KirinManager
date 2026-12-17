@@ -8,8 +8,9 @@ PHASE 0 — FOUNDATION
 [DONE] Add Android Gradle project and Material 3 starter UI.
 [DONE] Add patch metadata API and catalog validator.
 [DONE] Fix Android SDK setup by installing platform-tools and Android 35 / Build Tools 35.0.0 explicitly.
-[DONE] Verify CI run #4, #5, and #9: unit tests and debug APK assembly passed.
+[DONE] Verify CI run #4, #5, #9, and #11: unit tests and debug APK assembly passed.
 [DONE] Publish successful main-branch test builds to GitHub Release tag testing.
+[WIP] Add Android Lint to CI and resolve all findings; awaiting first green lint run.
 
 PHASE 1 — MANAGER
 [WIP] Import a single APK through Android Storage Access Framework and copy it into private app storage.

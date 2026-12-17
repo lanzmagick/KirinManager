@@ -55,6 +55,9 @@ jobs:
       - name: Run unit tests
         run: gradle test
 
+      - name: Run Android lint
+        run: gradle lintDebug
+
       - name: Assemble debug APK
         run: gradle assembleDebug
 
