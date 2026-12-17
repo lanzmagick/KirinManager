@@ -1,18 +1,24 @@
 # KirinManager
 
-KirinManager is a single Android application combining an app manager, patch manager, and on-device patching workflow.
+KirinManager is a single Android application combining an app manager, patch manager, and an on-device patching workflow.
 
-## Current status
+## Current implementation
 
-This first commit adds the Android/Compose project scaffold, a Material 3 starter screen, shared patch metadata contracts, a catalog validator with unit tests, architecture documentation, and GitHub Actions CI.
+- Material 3 Android Manager with Apps, Patches, Sources, and Settings sections.
+- Import a single APK through Android's Storage Access Framework.
+- Copy imported APK files into private app storage with a 1 GiB size limit.
+- Inspect package name, app label, version, split metadata, and signer certificate SHA-256.
+- List and remove imported APK copies.
+- Shared patch metadata API and catalog metadata validator.
+- GitHub Actions CI for unit tests and debug APK builds.
 
-**This is not yet a functioning APK patcher.** APK import, split-package processing, DEX/resource modification, rebuild, signing, and installation remain roadmap work. The current patch engine validates metadata only and does not modify APK files.
+**Important:** APK import and package inspection are implemented, but this is not yet a functioning APK patcher. The app does not currently modify DEX/resources, rebuild packages, sign patched output, or install split packages. Device-level testing of the import workflow is still pending.
 
 ## Repository layout
 
 | Folder | Responsibility |
 | --- | --- |
-| app | Android Manager UI |
+| app | Android Manager UI and APK import |
 | core/patch-api | Shared patch contracts |
 | core/patch-engine | Catalog validation and future patch orchestration |
 | features | Manager feature boundaries |
@@ -27,22 +33,24 @@ This first commit adds the Android/Compose project scaffold, a Material 3 starte
 
 Requirements: JDK 17, Android SDK Platform 35, Gradle 8.9.
 
-- gradle assembleDebug
-- gradle test
-- gradle :app:lintDebug
+- `gradle assembleDebug`
+- `gradle test`
+- `gradle :app:lintDebug`
 
 There is no committed Gradle Wrapper yet. CI provisions Gradle 8.9 directly.
 
 ## CI and test APK
 
-Pushes and pull requests to main run tests and build the debug APK. A manual workflow dispatch publishes or overwrites the test APK in the GitHub Release named **KirinManager Test Build** (tag: testing). APKs are not uploaded as Actions artifacts.
+Pushes and pull requests to main run unit tests and build the debug APK. A manual workflow dispatch publishes or overwrites the test APK in the GitHub Release named **KirinManager Test Build** (tag: testing). APKs are not uploaded as Actions artifacts.
+
+CI run #4 verified the Android SDK/Gradle setup and initial build. CI run #5 passed unit tests and assembled the APK with the APK import feature.
 
 ## APK source policy
 
-APKMirror is treated as an external source. The planned first workflow is user-driven: download through its normal interface, then import the file through Android's document picker. This project does not scrape APKMirror or redistribute third-party APKs.
+APKMirror is treated as an external source. The current workflow is user-driven: download through its normal interface, then import the APK through Android's document picker. This project does not scrape APKMirror or redistribute third-party APKs.
 
 ## Licensing
 
 Before integrating an upstream patch engine, inspect its exact license and preserve required notices and source-distribution obligations. Do not copy upstream branding or assume a similar workflow permits copying implementation code.
 
-See roadmap.txt for the staged implementation plan.
+See [roadmap.txt](roadmap.txt) for the staged implementation plan.
