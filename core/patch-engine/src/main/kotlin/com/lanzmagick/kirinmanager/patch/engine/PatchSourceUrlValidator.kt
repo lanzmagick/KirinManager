@@ -11,7 +11,9 @@ object PatchSourceUrlValidator {
         if (input.isBlank()) return "Source URL is required."
         val uri = runCatching { URI(input) }.getOrNull()
             ?: return "Source URL is not a valid URL."
-        if (!uri.scheme.equals("https", ignoreCase = true)) return "Only HTTPS source URLs are allowed."
+        val scheme = uri.scheme ?: return "Only HTTPS source URLs are allowed."
+        if (!scheme.equals("https", ignoreCase = true)) return "Only HTTPS source URLs are allowed."
+
         val host = uri.host ?: return "Source URL host is missing."
         if (!host.equals(ALLOWED_HOST, ignoreCase = true)) {
             return "Only raw.githubusercontent.com catalog URLs are supported."

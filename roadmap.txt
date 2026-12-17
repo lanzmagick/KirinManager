@@ -7,28 +7,31 @@ PHASE 0 — FOUNDATION
 [DONE] Create root repository structure and documentation.
 [DONE] Add Android Gradle project and Material 3 starter UI.
 [DONE] Add patch metadata API and catalog validator.
-[DONE] Add unit tests for catalog validation.
 [DONE] Fix Android SDK setup by installing platform-tools and Android 35 / Build Tools 35.0.0 explicitly.
-[DONE] Verify CI run #4 and #5: unit tests and debug APK assembly passed.
-[DONE] Publish successful main-branch test builds to the GitHub Release named testing.
+[DONE] Verify CI run #4, #5, and #9: unit tests and debug APK assembly passed.
+[DONE] Publish successful main-branch test builds to GitHub Release tag testing.
 
 PHASE 1 — MANAGER
 [WIP] Import a single APK through Android Storage Access Framework and copy it into private app storage.
 [WIP] Inspect package name, app label, version, split metadata, and signer SHA-256.
 [WIP] App Library list, package details, and safe removal.
+[WIP] Add HTTPS GitHub Raw catalog sources with persistence, enable/disable, refresh, cache, and removal.
+[WIP] Add Patch Manager Simple Mode and Expert Mode with target app filtering.
+[WIP] Preview selected patch plans and show auto-included dependencies.
 [TODO] Device validation: valid APK, malformed file, picker cancellation, low storage, and removal.
+[TODO] Device validation: add/refresh/disable/remove a GitHub catalog source.
 [TODO] Persist package inventory metadata and improve duplicate/version grouping.
-[TODO] Add package compatibility status for available patch catalogs.
-[WIP] Define catalog schema v1, validate catalog metadata, and preview dependency-aware patch plans.
-[TODO] Complete Patch Sources UI and persistent source management.
-[TODO] Complete Patch Manager Simple Mode and Expert Mode.
-[TODO] Connect selected patch plans to a reviewed patch execution backend.
+[TODO] Add package compatibility status from patch catalogs.
 
 PHASE 2 — PATCH ENGINE
-[WIP] Implement bounded catalog parsing, ID/dependency/conflict validation, source URL validation, and dependency-first plan resolution.
+[DONE] Define declarative patch catalog schema v1.
+[DONE] Implement bounded JSON catalog parsing and strict schema field validation.
+[DONE] Validate unique patch IDs, dependencies, and conflicts.
+[DONE] Restrict catalog source URLs to HTTPS raw.githubusercontent.com.
+[DONE] Resolve dependency-first patch plans and detect cycles, target mismatches, version incompatibility, duplicate IDs, and conflicts.
 [TODO] Select and integrate a license-compatible DEX/resource patch backend.
-[TODO] Patch execution with progress, cancellation, and safe temporary workspaces.
-[TODO] Output validation and clear failure diagnostics.
+[TODO] Implement patch execution with progress, cancellation, and safe temporary workspaces.
+[TODO] Verify rebuilt package outputs and report failures clearly.
 
 PHASE 3 — PACKAGE PROCESSING
 [TODO] APKM/APKS/XAPK container inspection and split-set validation.
@@ -38,19 +41,18 @@ PHASE 3 — PACKAGE PROCESSING
 [TODO] Optional Shizuku integration with a non-Shizuku fallback where possible.
 
 PHASE 4 — PATCH ECOSYSTEM
-[TODO] GitHub patch-source index and metadata refresh.
 [TODO] Patch versioning, compatibility ranges, release notes, and rollback.
 [TODO] Patch-module template and validation tooling.
 [TODO] Harmless sample patch for end-to-end tests.
 [TODO] Cache management and update notifications.
 
 PHASE 5 — QUALITY AND RELEASE
-[TODO] Unit and instrumentation tests.
+[TODO] Unit and instrumentation tests for Android source persistence and UI state.
 [TODO] Malformed archive, split mismatch, low-storage, and cancellation tests.
 [TODO] Security review for untrusted catalogs, bundles, archive paths, and patch code.
 [TODO] Remove unused code/imports and debug logs; resolve warnings.
 [TODO] Verify permissions, dependencies, signing, and CI workflow.
-[TODO] Publish tested pre-release APK through GitHub Releases.
+[TODO] Device test the Manager and publish a tested pre-release APK.
 
 Release gate:
-Do not mark a feature DONE until implementation, tests, error handling, device validation where applicable, and documentation are checked. Catalog parsing and plan previews do not yet modify APK files.
+Do not mark a feature DONE until implementation, tests, error handling, device validation where applicable, and documentation are checked. The app currently previews patch plans but does not modify APK files.

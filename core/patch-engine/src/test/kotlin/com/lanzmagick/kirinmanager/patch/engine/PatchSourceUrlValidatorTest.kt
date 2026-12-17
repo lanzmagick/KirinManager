@@ -24,6 +24,15 @@ class PatchSourceUrlValidatorTest {
     }
 
     @Test
+    fun rejectsMissingSchemeWithoutCrashing() {
+        assertNotNull(
+            PatchSourceUrlValidator.validate(
+                "raw.githubusercontent.com/example/repo/main/catalog.json",
+            ),
+        )
+    }
+
+    @Test
     fun rejectsNonGithubHost() {
         assertNotNull(PatchSourceUrlValidator.validate("https://example.com/catalog.json"))
     }

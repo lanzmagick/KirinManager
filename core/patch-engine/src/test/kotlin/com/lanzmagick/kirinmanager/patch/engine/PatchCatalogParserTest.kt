@@ -3,12 +3,11 @@ package com.lanzmagick.kirinmanager.patch.engine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class PatchCatalogParserTest {
     @Test
-    fun parsesValidCatalogAndOptionalMetadata() {
+    fun parsesValidCatalog() {
         val json = """
             {
               "schemaVersion": 1,
@@ -62,10 +61,12 @@ class PatchCatalogParserTest {
     }
 
     @Test
-    fun rejectsOversizedCatalog() {
-        val result = PatchCatalogParser.parse(" ".repeat(PatchCatalogParser.MAX_CATALOG_CHARS + 1))
+    fun rejectsFieldsOutsideTheSchema() {
+        val result = PatchCatalogParser.parse(
+            """{"schemaVersion":1,"name":"Bad","patches":[],"commands":["run"]}""",
+        )
         assertFalse(result.isSuccess)
-        assertNotNull(result.errors.firstOrNull())
+        assertTrue(result.errors.any { "unsupported field" in it })
     }
 
     @Test

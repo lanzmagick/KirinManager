@@ -4,27 +4,29 @@ KirinManager is a single Android application combining an app manager, patch man
 
 ## Current implementation
 
-- Material 3 Android Manager with Apps, Patches, Sources, and Settings sections.
+- Material 3 Manager with Apps, Patches, Sources, and Settings sections.
 - Import a single APK through Android's Storage Access Framework.
-- Copy imported APK files into private app storage with a 1 GiB size limit.
+- Copy imported APKs into private app storage with a 1 GiB size limit.
 - Inspect package name, app label, version, split metadata, and signer certificate SHA-256.
-- List and remove imported APK copies.
-- Shared patch metadata API and catalog metadata validator.
-- GitHub Actions CI for unit tests and debug APK builds.
+- Add HTTPS GitHub Raw JSON catalog sources, enable/disable them, refresh, cache, and remove them.
+- Parse catalog schema v1 with bounded size/count and strict field validation.
+- Patch Manager Simple Mode and Expert Mode with target-package filtering.
+- Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, and conflicts.
+- GitHub Actions CI builds and tests the app, then updates the test APK in GitHub Releases.
 
-**Important:** APK import and package inspection are implemented, but this is not yet a functioning APK patcher. The app does not currently modify DEX/resources, rebuild packages, sign patched output, or install split packages. Device-level testing of the import workflow is still pending.
+**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. Patch Manager currently selects declarative metadata and previews a dependency plan only. Device-level testing of import and source refresh remains pending.
 
 ## Repository layout
 
 | Folder | Responsibility |
 | --- | --- |
-| app | Android Manager UI and APK import |
-| core/patch-api | Shared patch contracts |
-| core/patch-engine | Catalog validation and future patch orchestration |
-| features | Manager feature boundaries |
-| patches | Patch catalog metadata |
+| app | Android Manager UI, APK import, and catalog source storage |
+| core/patch-api | Shared patch, catalog, and source contracts |
+| core/patch-engine | Catalog parsing, validation, URL validation, and plan resolution |
+| features | Future Manager feature modules |
+| patches | Catalog schema and metadata |
 | patch-modules | Independent patch implementations |
-| integrations | APK source/import, GitHub sources, optional Shizuku |
+| integrations | APK source/import and optional Shizuku |
 | tools | Development and validation tools |
 | docs | Architecture and build documentation |
 | release notes | Release notes and template |
@@ -33,8 +35,8 @@ KirinManager is a single Android application combining an app manager, patch man
 
 Requirements: JDK 17, Android SDK Platform 35, Gradle 8.9.
 
-- `gradle assembleDebug`
 - `gradle test`
+- `gradle assembleDebug`
 - `gradle :app:lintDebug`
 
 There is no committed Gradle Wrapper yet. CI provisions Gradle 8.9 directly.
@@ -43,11 +45,13 @@ There is no committed Gradle Wrapper yet. CI provisions Gradle 8.9 directly.
 
 Pushes to main and manual workflow dispatch run unit tests and build the debug APK. After a successful main push or manual dispatch, the workflow publishes or overwrites the APK in the GitHub Release named **KirinManager Test Build** (tag: testing). Pull requests run checks without publishing a release. APKs are not uploaded as Actions artifacts.
 
-CI run #4 verified the Android SDK/Gradle setup and initial build. CI run #5 passed unit tests and assembled the APK with the APK import feature.
+## APK sources
 
-## APK source policy
+APKMirror is treated as an external source. Download through its normal interface, then import the APK through Android's document picker. This project does not scrape APKMirror or redistribute third-party APKs.
 
-APKMirror is treated as an external source. The current workflow is user-driven: download through its normal interface, then import the APK through Android's document picker. This project does not scrape APKMirror or redistribute third-party APKs.
+## Catalog source safety
+
+Catalog sources currently accept HTTPS files hosted on raw.githubusercontent.com only. Catalog downloads are capped at 1 MiB and use network timeouts. Catalogs are metadata only: they cannot execute scripts or arbitrary commands. Never add private signing keys to a catalog or this repository.
 
 ## Licensing
 

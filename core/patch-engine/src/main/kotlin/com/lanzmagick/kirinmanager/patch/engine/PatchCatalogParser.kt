@@ -15,12 +15,18 @@ data class CatalogParseResult(
         get() = catalog != null && errors.isEmpty()
 }
 
-/** Parses bounded declarative catalogs. Catalogs cannot contain executable code. */
+/** Parses bounded declarative catalogs and rejects fields outside schema v1. */
 object PatchCatalogParser {
     const val SUPPORTED_SCHEMA_VERSION = 1
     const val MAX_CATALOG_CHARS = 1_048_576
     const val MAX_PATCH_COUNT = 500
     private const val MAX_STRING_SET_SIZE = 100
+    private val ROOT_FIELDS = setOf("schemaVersion", "name", "patches")
+    private val PATCH_FIELDS = setOf(
+        "id", "targetPackage", "name", "description", "version",
+        "category", "author", "changelog", "supportedAppVersions",
+        "dependencies", "conflicts", "enabledByDefault",
+    )
 
     fun parse(content: String): CatalogParseResult {
         if (content.isBlank()) return failure("Catalog is empty.")
@@ -34,6 +40,11 @@ object PatchCatalogParser {
         if (!rootElement.isJsonObject) return failure("Catalog root must be a JSON object.")
 
         val root = rootElement.asJsonObject
+        val unknownRootFields = root.keySet().filterNot(ROOT_FIELDS::contains)
+        if (unknownRootFields.isNotEmpty()) {
+            return failure("Catalog contains unsupported field(s): " + unknownRootFields.sorted().joinToString())
+        }
+
         val schemaVersion = root.get("schemaVersion")
             ?.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }
             ?.let { runCatching { it.asInt }.getOrNull() }
@@ -42,9 +53,7 @@ object PatchCatalogParser {
         }
 
         val errors = mutableListOf<String>()
-        val catalogName = readText(
-            root, "name", "name", errors, false, "Unnamed catalog", 100,
-        )
+        val catalogName = readText(root, "name", "name", errors, false, "Unnamed catalog", 100)
         val patchElement = root.get("patches")
         if (patchElement == null || !patchElement.isJsonArray) {
             return failure("Catalog field 'patches' must be an array.")
@@ -62,6 +71,11 @@ object PatchCatalogParser {
                 return@forEachIndexed
             }
             val item = element.asJsonObject
+            val unknownPatchFields = item.keySet().filterNot(PATCH_FIELDS::contains)
+            if (unknownPatchFields.isNotEmpty()) {
+                errors += "$path contains unsupported field(s): " + unknownPatchFields.sorted().joinToString()
+            }
+
             val id = readText(item, "id", "$path.id", errors, true, "", 128)
             val targetPackage = readText(item, "targetPackage", "$path.targetPackage", errors, true, "", 255)
             val name = readText(item, "name", "$path.name", errors, true, "", 120)
