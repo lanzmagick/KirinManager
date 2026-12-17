@@ -12,9 +12,10 @@ PHASE 0 — FOUNDATION
 [DONE] Verify CI run #4: unit tests and debug APK assembly passed.
 
 PHASE 1 — MANAGER
-[WIP] Import APK through Android Storage Access Framework and copy it into private app storage.
+[WIP] Import a single APK through Android Storage Access Framework and copy it into private app storage.
 [WIP] Inspect package name, app label, version, split metadata, and signer SHA-256.
 [WIP] App Library list, package details, and safe removal.
+[TODO] Device validation: valid APK, malformed file, picker cancellation, low storage, and removal.
 [TODO] Persist package inventory metadata and improve duplicate/version grouping.
 [TODO] Add package compatibility status for available patch catalogs.
 [TODO] Patch Manager with Simple Mode and Expert Mode.
@@ -52,4 +53,4 @@ PHASE 5 — QUALITY AND RELEASE
 [TODO] Publish tested pre-release APK through GitHub Releases.
 
 Release gate:
-Do not mark an item DONE until implementation, tests, error handling, and documentation are checked. The app currently has an initial Manager scaffold and APK import/inspection implementation under CI verification; APK transformation is not implemented.
+Do not mark a feature DONE until implementation, tests, error handling, device validation where applicable, and documentation are checked. APK transformation and installation are not implemented yet.
