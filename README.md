@@ -41,7 +41,7 @@ There is no committed Gradle Wrapper yet. CI provisions Gradle 8.9 directly.
 
 ## CI and test APK
 
-Pushes and pull requests to main run unit tests and build the debug APK. A manual workflow dispatch publishes or overwrites the test APK in the GitHub Release named **KirinManager Test Build** (tag: testing). APKs are not uploaded as Actions artifacts.
+Pushes to main and manual workflow dispatch run unit tests and build the debug APK. After a successful main push or manual dispatch, the workflow publishes or overwrites the APK in the GitHub Release named **KirinManager Test Build** (tag: testing). Pull requests run checks without publishing a release. APKs are not uploaded as Actions artifacts.
 
 CI run #4 verified the Android SDK/Gradle setup and initial build. CI run #5 passed unit tests and assembled the APK with the APK import feature.
 
