@@ -48,6 +48,10 @@ Treat APK archives, remote catalogs, patch bundles, and patch implementations as
 
 Never store private signing keys in the repository or CI logs. Before integrating upstream patch-engine code, inspect its exact license, preserve notices, and comply with source-distribution obligations.
 
+## Temporary patch workspaces
+
+The core patch engine provides an isolated workspace manager. Each job gets a unique direct-child directory under the app's configured private workspace root. Workspace-relative path resolution rejects absolute paths, traversal segments, and existing symbolic links. Cleanup walks without following symbolic links and deletes only the selected job directory. This is filesystem containment for trusted in-process patch code, not a security sandbox for hostile code.
+
 ## Patch backend decision
 
 The Android patch-backend comparison is recorded in [patch-engine-assessment.md](patch-engine-assessment.md). No third-party patching runtime is currently integrated. The current catalog is metadata-only, and APK transformation, packaging, signing, and installation remain separate unfinished stages.
