@@ -94,7 +94,7 @@ class PatchWorkspaceManagerTest {
         val (_, manager) = newManager()
         manager.createWorkspace("root-ready")
         val outside = Files.createTempDirectory("kirin-outside-")
-        temporaryRoots += outside
+        temporaryRoots.add(outside)
 
         assertFailsWith<IllegalArgumentException> {
             manager.cleanupWorkspace(outside)
@@ -106,7 +106,7 @@ class PatchWorkspaceManagerTest {
         val (root, manager) = newManager()
         manager.createWorkspace("root-ready")
         val outside = Files.createTempDirectory("kirin-linked-root-")
-        temporaryRoots += outside
+        temporaryRoots.add(outside)
         val link = root.resolve("job-linked")
         Files.createSymbolicLink(link, outside)
 
@@ -121,7 +121,7 @@ class PatchWorkspaceManagerTest {
         val (_, manager) = newManager()
         val workspace = manager.createWorkspace("linked-file")
         val outside = Files.createTempFile("kirin-outside-file-", ".txt")
-        temporaryRoots += outside
+        temporaryRoots.add(outside)
 
         Files.createSymbolicLink(workspace.resolve("external.txt"), outside)
 
@@ -164,7 +164,7 @@ class PatchWorkspaceManagerTest {
 
     private fun newManager(): Pair<Path, PatchWorkspaceManager> {
         val temporary = Files.createTempDirectory("kirin-workspace-test-")
-        temporaryRoots += temporary
+        temporaryRoots.add(temporary)
         val root = temporary.resolve("workspaces")
         return root to PatchWorkspaceManager(root)
     }
