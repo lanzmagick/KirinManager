@@ -48,7 +48,7 @@ PHASE 2 — PATCH ENGINE
 [DONE] Resolve dependency-first patch plans and detect cycles, target mismatches, version incompatibility, duplicate IDs, and conflicts.
 [WIP] Evaluate the Android-native ReVanced Patcher candidate, license obligations, Maven access, and toolchain migration. See docs/patch-engine-assessment.md.
 [TODO] Select and integrate a license-compatible DEX/resource patch backend.
-[WIP] Implement an isolated patch workspace manager with path-traversal and symlink-safe cleanup; validate it in CI before marking DONE.
+[DONE] Implement isolated patch workspaces with path-traversal rejection, symlink-safe resolution/cleanup, and scoped deletion; unit tests, Android Lint, and debug APK build passed in CI run #20.
 [TODO] Implement patch execution with progress, cancellation, and safe temporary workspaces.
 [TODO] Verify rebuilt package outputs and report failures clearly.
 

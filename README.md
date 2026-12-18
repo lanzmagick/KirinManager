@@ -26,6 +26,7 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it will be h
 - Patch Manager Simple Mode and Expert Mode with target-package filtering.
 - Exact package-profile recognition for the four initial targets, with Telegram Play/direct builds kept separate.
 - Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, and conflicts.
+- Create isolated per-job temporary workspaces with path-traversal rejection, symbolic-link protection, and scoped cleanup.
 - GitHub Actions CI builds and tests the app, then updates the test APK in GitHub Releases.
 
 **Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. Patch Manager currently selects declarative metadata and previews a dependency plan only. Device-level testing of import and source refresh remains pending.
@@ -36,7 +37,7 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it will be h
 | --- | --- |
 | app | Android Manager UI, APK import, and catalog source storage |
 | core/patch-api | Shared patch, catalog, and source contracts |
-| core/patch-engine | Catalog parsing, validation, URL validation, and plan resolution |
+| core/patch-engine | Catalog parsing, validation, URL validation, plan resolution, and safe temporary workspaces |
 | features | Future Manager feature modules |
 | patches | Catalog schema and metadata |
 | patch-modules | Independent patch implementations |
