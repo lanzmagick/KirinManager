@@ -72,3 +72,4 @@ Catalog sources currently accept HTTPS files hosted on raw.githubusercontent.com
 Before integrating an upstream patch engine, inspect its exact license and preserve required notices and source-distribution obligations. Do not copy upstream branding or assume a similar workflow permits copying implementation code.
 
 See [roadmap.txt](roadmap.txt) for the staged implementation plan.
+Patch engine research: see [Android patch engine assessment](docs/patch-engine-assessment.md) before choosing a runtime dependency.

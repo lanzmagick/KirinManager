@@ -47,3 +47,7 @@ APK transformation and installation are not implemented.
 Treat APK archives, remote catalogs, patch bundles, and patch implementations as untrusted. The importer limits file size, streams to private storage, validates package metadata through Android, and prevents filename traversal when removing imports. The source manager uses HTTPS, a host allowlist, timeouts, and a strict download-size limit.
 
 Never store private signing keys in the repository or CI logs. Before integrating upstream patch-engine code, inspect its exact license, preserve notices, and comply with source-distribution obligations.
+
+## Patch backend decision
+
+The Android patch-backend comparison is recorded in [patch-engine-assessment.md](patch-engine-assessment.md). No third-party patching runtime is currently integrated. The current catalog is metadata-only, and APK transformation, packaging, signing, and installation remain separate unfinished stages.

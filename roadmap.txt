@@ -46,6 +46,7 @@ PHASE 2 — PATCH ENGINE
 [DONE] Validate unique patch IDs, dependencies, and conflicts.
 [DONE] Restrict catalog source URLs to HTTPS raw.githubusercontent.com.
 [DONE] Resolve dependency-first patch plans and detect cycles, target mismatches, version incompatibility, duplicate IDs, and conflicts.
+[WIP] Evaluate the Android-native ReVanced Patcher candidate, license obligations, Maven access, and toolchain migration. See docs/patch-engine-assessment.md.
 [TODO] Select and integrate a license-compatible DEX/resource patch backend.
 [TODO] Implement patch execution with progress, cancellation, and safe temporary workspaces.
 [TODO] Verify rebuilt package outputs and report failures clearly.
