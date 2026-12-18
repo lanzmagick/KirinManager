@@ -3,13 +3,18 @@ KirinManager Roadmap
 
 Status: [TODO] not started | [WIP] in progress | [DONE] implemented and verified
 
+Platform scope: Android phones/tablets first. Desktop/Windows work is intentionally deferred.
+
 INITIAL TARGET APPS — SCOPE LOCKED
 [DONE] Set the first target order: YouTube, YouTube Music, Telegram, then Instagram.
+[DONE] Add exact package profiles for the four primary targets and keep Telegram direct-download as a separate non-primary profile.
+[DONE] Show whether an imported APK belongs to one of the initial target profiles.
 [WIP] YouTube — package: com.google.android.youtube.
 [WIP] YouTube Music — package: com.google.android.apps.youtube.music.
 [WIP] Telegram (Google Play build) — package: org.telegram.messenger.
 [WIP] Instagram — package: com.instagram.android.
-[TODO] Treat Telegram direct-download build (org.telegram.messenger.web) as a separate profile; do not assume package/version compatibility with the Play build.
+[DONE] Treat Telegram direct-download build (org.telegram.messenger.web) as a separate package profile.
+[TODO] Verify version compatibility independently for Telegram Play and direct-download builds.
 [TODO] Build a version-compatibility matrix for each target from verified APK metadata and patch catalog declarations.
 [TODO] Keep patches isolated by target package and supported version range; never apply a patch merely because the app name matches.
 

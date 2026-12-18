@@ -9,9 +9,9 @@ KirinManager is one Android app with separate internal responsibilities for Mana
 1. The user selects a package through Android's Storage Access Framework.
 2. The app copies the file into its private imported-apks directory with a bounded streaming copy.
 3. Android PackageManager inspects package identity, version, app label, split metadata, and signing certificates.
-4. The Manager lists imported packages and allows the user to remove its private copy.
+4. The Manager identifies known target profiles by exact package ID and allows the user to remove its private copy. Unknown packages remain importable but are not labelled as initial targets.
 
-The importer currently accepts single APK files only. Split bundle extraction and package-set validation remain future work.
+The importer currently accepts single APK files only. Split bundle extraction and package-set validation remain future work. The initial target registry covers YouTube, YouTube Music, Telegram, and Instagram; Telegram's direct-download package is deliberately a separate profile.
 
 ## Patch catalog and planning
 

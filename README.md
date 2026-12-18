@@ -24,6 +24,7 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it will be h
 - Add HTTPS GitHub Raw JSON catalog sources, enable/disable them, refresh, cache, and remove them.
 - Parse catalog schema v1 with bounded size/count and strict field validation.
 - Patch Manager Simple Mode and Expert Mode with target-package filtering.
+- Exact package-profile recognition for the four initial targets, with Telegram Play/direct builds kept separate.
 - Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, and conflicts.
 - GitHub Actions CI builds and tests the app, then updates the test APK in GitHub Releases.
 

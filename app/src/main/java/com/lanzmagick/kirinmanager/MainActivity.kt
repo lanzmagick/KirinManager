@@ -54,6 +54,7 @@ import com.lanzmagick.kirinmanager.data.PackageImportRepository
 import com.lanzmagick.kirinmanager.data.PatchSourceException
 import com.lanzmagick.kirinmanager.data.PatchSourceRepository
 import com.lanzmagick.kirinmanager.patch.api.PatchDescriptor
+import com.lanzmagick.kirinmanager.patch.api.AppTargetRegistry
 import com.lanzmagick.kirinmanager.patch.api.PatchSource
 import com.lanzmagick.kirinmanager.patch.engine.PatchPlanResolver
 import kotlinx.coroutines.CancellationException
@@ -356,6 +357,14 @@ private fun ImportedPackageCard(
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(importedPackage.appName, style = MaterialTheme.typography.titleMedium)
+            val targetProfile = AppTargetRegistry.findByPackageName(importedPackage.packageName)
+            Text(
+                text = targetProfile?.let { "Initial target · ${it.variantLabel}" }
+                    ?: "Outside the initial target set",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (targetProfile != null) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 importedPackage.packageName,
