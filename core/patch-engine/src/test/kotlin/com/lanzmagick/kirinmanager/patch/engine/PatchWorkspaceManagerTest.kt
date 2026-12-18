@@ -92,6 +92,7 @@ class PatchWorkspaceManagerTest {
     @Test
     fun refusesWorkspacesOutsideItsRoot() {
         val (_, manager) = newManager()
+        manager.createWorkspace("root-ready")
         val outside = Files.createTempDirectory("kirin-outside-")
         temporaryRoots += outside
 
@@ -103,6 +104,7 @@ class PatchWorkspaceManagerTest {
     @Test
     fun rejectsSymbolicLinkWorkspaceRoots() {
         val (root, manager) = newManager()
+        manager.createWorkspace("root-ready")
         val outside = Files.createTempDirectory("kirin-linked-root-")
         temporaryRoots += outside
         val link = root.resolve("job-linked")
