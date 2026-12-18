@@ -2,6 +2,19 @@
 
 KirinManager is a single Android application combining an app manager, patch manager, and an on-device patching workflow.
 
+## Initial target apps
+
+The first patch targets are fixed in this order:
+
+| Priority | App | Android package | Initial profile |
+| --- | --- | --- | --- |
+| 1 | YouTube | `com.google.android.youtube` | Official Play build |
+| 2 | YouTube Music | `com.google.android.apps.youtube.music` | Official Play build |
+| 3 | Telegram | `org.telegram.messenger` | Google Play build |
+| 4 | Instagram | `com.instagram.android` | Official Play build |
+
+Telegram's direct-download build uses `org.telegram.messenger.web`; it will be handled as a separate compatibility profile, not treated as interchangeable with the Play build. Patch modules must declare exact target package IDs and supported app-version ranges. An app being listed here does not mean its patches are implemented yet.
+
 ## Current implementation
 
 - Material 3 Manager with Apps, Patches, Sources, and Settings sections.
