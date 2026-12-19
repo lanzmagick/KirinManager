@@ -54,6 +54,11 @@ import com.lanzmagick.kirinmanager.data.CachedPatchCatalog
 import com.lanzmagick.kirinmanager.data.ImportedPackage
 import com.lanzmagick.kirinmanager.data.PackageImportException
 import com.lanzmagick.kirinmanager.data.PackageImportRepository
+import com.lanzmagick.kirinmanager.data.BundleCandidateState
+import com.lanzmagick.kirinmanager.data.BundleInstallState
+import com.lanzmagick.kirinmanager.data.InstalledPatchBundle
+import com.lanzmagick.kirinmanager.data.PatchBundleCandidate
+import com.lanzmagick.kirinmanager.data.PatchBundleRepository
 import com.lanzmagick.kirinmanager.data.PatchSourceException
 import com.lanzmagick.kirinmanager.data.PatchSourceRepository
 import com.lanzmagick.kirinmanager.patch.api.PatchApkType
@@ -99,6 +104,7 @@ private val managerTabs = listOf(
     ManagerTab("Apps", "App Library"),
     ManagerTab("Patches", "Patch Manager"),
     ManagerTab("Sources", "Patch Sources"),
+    ManagerTab("Bundles", "Patch Bundles"),
     ManagerTab("Settings", "Settings"),
 )
 
@@ -113,23 +119,37 @@ private fun KirinManagerApp() {
     val context = LocalContext.current
     val packageRepository = remember(context) { PackageImportRepository(context.applicationContext) }
     val sourceRepository = remember(context) { PatchSourceRepository(context.applicationContext) }
+    val bundleRepository = remember(context) { PatchBundleRepository(context.applicationContext) }
     val scope = rememberCoroutineScope()
 
     var selectedTab by remember { mutableIntStateOf(0) }
     var importedPackages by remember { mutableStateOf<List<ImportedPackage>>(emptyList()) }
     var sources by remember { mutableStateOf<List<PatchSource>>(emptyList()) }
     var cachedCatalogs by remember { mutableStateOf<List<CachedPatchCatalog>>(emptyList()) }
+    var pendingBundles by remember { mutableStateOf<List<PatchBundleCandidate>>(emptyList()) }
+    var installedBundles by remember { mutableStateOf<List<InstalledPatchBundle>>(emptyList()) }
+    var bundleStatus by remember { mutableStateOf<String?>(null) }
+    var isImportingBundle by remember { mutableStateOf(false) }
     var isLoadingPackages by remember { mutableStateOf(true) }
     var isImporting by remember { mutableStateOf(false) }
     var refreshingSourceId by remember { mutableStateOf<String?>(null) }
     var sourceStatus by remember { mutableStateOf<String?>(null) }
     var importStatus by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(packageRepository, sourceRepository) {
-        importedPackages = packageRepository.listImportedPackages()
-        sources = sourceRepository.getSources()
-        cachedCatalogs = sourceRepository.loadCachedCatalogs()
-        isLoadingPackages = false
+    LaunchedEffect(packageRepository, sourceRepository, bundleRepository) {
+        try {
+            importedPackages = packageRepository.listImportedPackages()
+            sources = sourceRepository.getSources()
+            cachedCatalogs = sourceRepository.loadCachedCatalogs()
+            pendingBundles = bundleRepository.listPendingCandidates()
+            installedBundles = bundleRepository.listInstalledBundles()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            bundleStatus = failure.message ?: "Could not load patch-bundle storage."
+        } finally {
+            isLoadingPackages = false
+        }
     }
 
     val apkPicker = rememberLauncherForActivityResult(
@@ -151,6 +171,28 @@ private fun KirinManagerApp() {
                     importStatus = "Import failed: " + (failure.message ?: "Unknown error")
                 } finally {
                     isImporting = false
+                }
+            }
+        }
+    }
+
+    val bundlePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                isImportingBundle = true
+                bundleStatus = null
+                try {
+                    bundleRepository.importCandidate(uri)
+                    pendingBundles = bundleRepository.listPendingCandidates()
+                    bundleStatus = "Bundle copied to quarantine and inspected. Review its signer before installation."
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    bundleStatus = failure.message ?: "Could not import patch bundle."
+                } finally {
+                    isImportingBundle = false
                 }
             }
         }
@@ -213,6 +255,7 @@ private fun KirinManagerApp() {
                 modifier = Modifier.fillMaxSize().padding(contentPadding),
                 packages = importedPackages,
                 catalogs = cachedCatalogs,
+                bundledBundles = installedBundles,
             )
 
             2 -> PatchSourcesScreen(
@@ -263,6 +306,96 @@ private fun KirinManagerApp() {
                     sources = sourceRepository.getSources()
                     cachedCatalogs = sourceRepository.loadCachedCatalogs()
                     sourceStatus = "Catalog source removed."
+                },
+            )
+
+            3 -> PatchBundlesScreen(
+                modifier = Modifier.fillMaxSize().padding(contentPadding),
+                pendingBundles = pendingBundles,
+                installedBundles = installedBundles,
+                isImporting = isImportingBundle,
+                statusMessage = bundleStatus,
+                onImport = {
+                    bundlePicker.launch(arrayOf("application/zip", "application/octet-stream"))
+                },
+                onInstall = { candidate ->
+                    scope.launch {
+                        isImportingBundle = true
+                        try {
+                            val result = bundleRepository.installCandidate(
+                                fileToken = candidate.fileToken,
+                                confirmedByUser = candidate.state == BundleCandidateState.TRUST_REQUIRED,
+                            )
+                            pendingBundles = bundleRepository.listPendingCandidates()
+                            installedBundles = bundleRepository.listInstalledBundles()
+                            bundleStatus = result.message ?: when (result.state) {
+                                BundleInstallState.INSTALLED -> "Verified bundle stored in the local library."
+                                BundleInstallState.TRUST_REQUIRED -> "Confirm the signing key before installation."
+                                BundleInstallState.SIGNER_CHANGED -> "The source signer changed. Review the new fingerprint."
+                                BundleInstallState.REJECTED -> "Bundle rejected."
+                                BundleInstallState.PERSISTENCE_FAILURE -> "Could not save bundle metadata or signer trust."
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            bundleStatus = failure.message ?: "Bundle installation failed."
+                        } finally {
+                            isImportingBundle = false
+                        }
+                    }
+                },
+                onRotateSigner = { candidate ->
+                    scope.launch {
+                        isImportingBundle = true
+                        try {
+                            val result = bundleRepository.rotateCandidateAndInstall(
+                                fileToken = candidate.fileToken,
+                                expectedCurrentFingerprint = candidate.pinnedFingerprint.orEmpty(),
+                                confirmedByUser = true,
+                            )
+                            pendingBundles = bundleRepository.listPendingCandidates()
+                            installedBundles = bundleRepository.listInstalledBundles()
+                            bundleStatus = result.message ?: if (result.state == BundleInstallState.INSTALLED) {
+                                "New signer approved and bundle installed."
+                            } else {
+                                "Key rotation could not be completed."
+                            }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            bundleStatus = failure.message ?: "Key rotation failed."
+                        } finally {
+                            isImportingBundle = false
+                        }
+                    }
+                },
+                onRemovePending = { candidate ->
+                    scope.launch {
+                        try {
+                            val removed = bundleRepository.removePendingCandidate(candidate.fileToken)
+                            pendingBundles = bundleRepository.listPendingCandidates()
+                            bundleStatus = if (removed) "Pending bundle removed."
+                                else "Pending bundle could not be removed."
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            bundleStatus = failure.message ?: "Could not remove pending bundle."
+                        }
+                    }
+                },
+                onRemoveInstalled = { bundle ->
+                    scope.launch {
+                        try {
+                            val removed = bundleRepository.removeInstalledBundle(bundle.bundleId)
+                            installedBundles = bundleRepository.listInstalledBundles()
+                            bundleStatus = if (removed) "Bundle and signer pin removed."
+                                else "Could not remove installed bundle."
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (failure: Exception) {
+                            bundleStatus = failure.message ?: "Could not remove installed bundle."
+                        }
+                    }
                 },
             )
 
@@ -575,6 +708,7 @@ private fun PatchManagerScreen(
     modifier: Modifier = Modifier,
     packages: List<ImportedPackage>,
     catalogs: List<CachedPatchCatalog>,
+    bundledBundles: List<InstalledPatchBundle>,
 ) {
     var targetPackage by remember(packages) {
         mutableStateOf(packages.firstOrNull()?.packageName.orEmpty())
@@ -589,9 +723,18 @@ private fun PatchManagerScreen(
     val targetPatchModule = remember(targetPackage) {
         TargetPatchModuleRegistry.findByPackageName(targetPackage)
     }
-    val entries = remember(catalogs, targetPatchModule) {
+    val entries = remember(catalogs, targetPatchModule, bundledBundles) {
         val remoteEntries = catalogs.flatMap { cached ->
             cached.catalog.patches.map { patch -> PatchCatalogEntry(cached.source, patch) }
+        }
+        val bundleEntries = bundledBundles.flatMap { bundle ->
+            val bundleSource = PatchSource(
+                id = "bundle:" + bundle.bundleId,
+                name = "Bundle · " + bundle.name,
+                url = "local://bundles/" + bundle.bundleId,
+            )
+            bundle.inspection.bundle?.catalog?.patches.orEmpty()
+                .map { patch -> PatchCatalogEntry(bundleSource, patch) }
         }
         val module = targetPatchModule
         val builtInEntries = module?.let { targetModule ->
@@ -603,7 +746,7 @@ private fun PatchManagerScreen(
             )
             descriptor.patches.map { patch -> PatchCatalogEntry(source, patch) }
         }.orEmpty()
-        builtInEntries + remoteEntries
+        builtInEntries + bundleEntries + remoteEntries
     }
     val duplicates = remember(entries) {
         entries.groupBy { it.patch.id }.filterValues { it.size > 1 }.keys
@@ -835,6 +978,231 @@ private fun PatchManagerScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun PatchBundlesScreen(
+    modifier: Modifier = Modifier,
+    pendingBundles: List<PatchBundleCandidate>,
+    installedBundles: List<InstalledPatchBundle>,
+    isImporting: Boolean,
+    statusMessage: String?,
+    onImport: () -> Unit,
+    onInstall: (PatchBundleCandidate) -> Unit,
+    onRotateSigner: (PatchBundleCandidate) -> Unit,
+    onRemovePending: (PatchBundleCandidate) -> Unit,
+    onRemoveInstalled: (InstalledPatchBundle) -> Unit,
+) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            InfoCard(
+                "Local patch bundles",
+                "Import a signed bundle, inspect its payload hashes and signer, then explicitly trust it before adding metadata to Patch Manager.",
+            )
+        }
+        item {
+            Button(
+                onClick = onImport,
+                enabled = !isImporting,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(if (isImporting) "Checking bundle…" else "Import patch bundle") }
+        }
+        if (statusMessage != null) {
+            item {
+                Text(
+                    statusMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+            }
+        }
+        item { Text("Pending review (" + pendingBundles.size + ")", style = MaterialTheme.typography.titleLarge) }
+        if (pendingBundles.isEmpty()) {
+            item { InfoCard("No pending bundles", "Imported bundles appear here before they are trusted.") }
+        } else {
+            items(pendingBundles, key = PatchBundleCandidate::fileToken) { candidate ->
+                PendingBundleCard(
+                    candidate = candidate,
+                    isBusy = isImporting,
+                    onInstall = { onInstall(candidate) },
+                    onRotateSigner = { onRotateSigner(candidate) },
+                    onRemove = { onRemovePending(candidate) },
+                )
+            }
+        }
+        item {
+            Text("Installed and verified (" + installedBundles.size + ")", style = MaterialTheme.typography.titleLarge)
+        }
+        if (installedBundles.isEmpty()) {
+            item { InfoCard("No installed bundles", "Verified metadata becomes available to Patch Manager here.") }
+        } else {
+            items(installedBundles, key = InstalledPatchBundle::bundleId) { bundle ->
+                InstalledBundleCard(bundle, isImporting) { onRemoveInstalled(bundle) }
+            }
+        }
+        item {
+            Text(
+                "Bundle installation registers verified metadata only. Payloads are not extracted or executed; APK modification is not available yet.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PendingBundleCard(
+    candidate: PatchBundleCandidate,
+    isBusy: Boolean,
+    onInstall: () -> Unit,
+    onRotateSigner: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    var showTrustDialog by remember(candidate.fileToken) { mutableStateOf(false) }
+    var showRotationDialog by remember(candidate.fileToken) { mutableStateOf(false) }
+    val bundle = candidate.inspection.bundle
+
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(bundle?.name ?: "Invalid bundle", style = MaterialTheme.typography.titleMedium)
+            if (bundle != null) {
+                Text("ID: " + bundle.id + " · Version " + bundle.version, style = MaterialTheme.typography.labelSmall)
+                Text(
+                    bundle.catalog.patches.size.toString() + " patch definition(s) · " +
+                        formatFileSize(candidate.fileSizeBytes),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Text(
+                "Candidate signer SHA-256: " + (candidate.inspection.signerFingerprint ?: "Unavailable"),
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            when (candidate.state) {
+                BundleCandidateState.TRUST_REQUIRED -> Text(
+                    "First-use trust required",
+                    color = MaterialTheme.colorScheme.tertiary,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                BundleCandidateState.TRUSTED -> Text(
+                    "Matches the pinned signer",
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                BundleCandidateState.SIGNER_CHANGED -> {
+                    Text("Signer changed from the pinned key", color = MaterialTheme.colorScheme.error)
+                    Text(
+                        "Previously pinned SHA-256: " + (candidate.pinnedFingerprint ?: "Unavailable"),
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+                BundleCandidateState.REJECTED -> Text(
+                    "Bundle rejected",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelMedium,
+                )
+            }
+            candidate.inspection.errors.forEach { reason ->
+                Text(reason, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onRemove, enabled = !isBusy) { Text("Remove") }
+                when (candidate.state) {
+                    BundleCandidateState.TRUST_REQUIRED -> Button(
+                        onClick = { showTrustDialog = true },
+                        enabled = !isBusy,
+                    ) { Text("Review & trust") }
+                    BundleCandidateState.TRUSTED -> Button(
+                        onClick = onInstall,
+                        enabled = !isBusy,
+                    ) { Text("Install verified") }
+                    BundleCandidateState.SIGNER_CHANGED -> Button(
+                        onClick = { showRotationDialog = true },
+                        enabled = !isBusy,
+                    ) { Text("Review key change") }
+                    BundleCandidateState.REJECTED -> Unit
+                }
+            }
+        }
+    }
+
+    if (showTrustDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showTrustDialog = false },
+            title = { Text("Trust this bundle signer?") },
+            text = {
+                Text(
+                    "Verify this SHA-256 fingerprint with the bundle publisher before continuing. " +
+                        "Trusting it accepts future bundles signed with this key for this bundle ID.",
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showTrustDialog = false
+                        onInstall()
+                    },
+                    enabled = !isBusy,
+                ) { Text("Trust & install") }
+            },
+            dismissButton = { TextButton(onClick = { showTrustDialog = false }) { Text("Cancel") } },
+        )
+    }
+
+    if (showRotationDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showRotationDialog = false },
+            title = { Text("Approve signer change?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Approve only after verifying this key change with the publisher.")
+                    Text("Old key: " + (candidate.pinnedFingerprint ?: "Unavailable"))
+                    Text("New key: " + (candidate.inspection.signerFingerprint ?: "Unavailable"))
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRotationDialog = false
+                        onRotateSigner()
+                    },
+                    enabled = !isBusy,
+                ) { Text("Approve key rotation") }
+            },
+            dismissButton = { TextButton(onClick = { showRotationDialog = false }) { Text("Cancel") } },
+        )
+    }
+}
+
+@Composable
+private fun InstalledBundleCard(
+    bundle: InstalledPatchBundle,
+    isBusy: Boolean,
+    onRemove: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(bundle.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Version " + bundle.version + " · " + bundle.patchCount + " patch definition(s)",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                "Signer SHA-256: " + bundle.signerFingerprint,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onRemove, enabled = !isBusy) { Text("Remove bundle") }
+            }
         }
     }
 }

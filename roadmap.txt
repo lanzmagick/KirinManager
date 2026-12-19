@@ -43,7 +43,8 @@ PHASE 1 — MANAGER
 [WIP] Add HTTPS GitHub Raw JSON metadata sources with persistence, enable/disable, refresh, cache, and removal (metadata-only interim format).
 [WIP] Add provisional signed-bundle manifest parsing, streaming ZIP validation, signer fingerprint checking, and per-payload SHA-256 verification.
 [WIP] Persist source signer pins and provide first-use/key-rotation trust APIs with atomic compare-and-set and source-removal cleanup.
-[TODO] Add user-facing first-use trust and key-rotation confirmation UI, bundle library/activation, and atomic source updates.
+[WIP] Add local bundle quarantine/import, first-use trust and key-rotation confirmation UI, verified private storage, and metadata exposure to Patch Manager.
+[TODO] Add remote bundle sources/releases, changelog, stable/pre-release channels, and atomic remote updates/rollback.
 [WIP] Keep the current Simple/Expert selection UI as a foundation with exact target filtering.
 [TODO] Complete Simple mode with curated defaults, recommended app version, original APK verification, and one-flow patching.
 [DONE] Add typed option editors and compatibility reasons to Expert mode.
