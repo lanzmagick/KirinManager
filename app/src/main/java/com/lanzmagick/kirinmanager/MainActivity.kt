@@ -576,6 +576,16 @@ private fun PatchManagerScreen(
     packages: List<ImportedPackage>,
     catalogs: List<CachedPatchCatalog>,
 ) {
+    var targetPackage by remember(packages) {
+        mutableStateOf(packages.firstOrNull()?.packageName.orEmpty())
+    }
+    var targetMenuExpanded by remember { mutableStateOf(false) }
+    var expertMode by remember { mutableStateOf(false) }
+    var planResult by remember { mutableStateOf<com.lanzmagick.kirinmanager.patch.engine.PatchPlanResult?>(null) }
+    var optionValues by remember {
+        mutableStateOf<Map<String, Map<String, PatchOptionValue>>>(emptyMap())
+    }
+
     val targetPatchModule = remember(targetPackage) {
         TargetPatchModuleRegistry.findByPackageName(targetPackage)
     }
