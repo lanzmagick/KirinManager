@@ -30,25 +30,30 @@ object PatchCatalogValidator {
             if (patch.id in patch.conflicts) errors += "$prefix cannot conflict with itself"
 
             patch.compatibility?.let { compatibility ->
-                if (compatibility.minVersionCode != null && compatibility.minVersionCode < 0L) {
+                val minVersionCode = compatibility.minVersionCode
+                val maxVersionCode = compatibility.maxVersionCode
+                val minAndroidSdk = compatibility.minAndroidSdk
+                val maxAndroidSdk = compatibility.maxAndroidSdk
+
+                if (minVersionCode != null && minVersionCode < 0L) {
                     errors += "$prefix.compatibility.minVersionCode must not be negative"
                 }
-                if (compatibility.maxVersionCode != null && compatibility.maxVersionCode < 0L) {
+                if (maxVersionCode != null && maxVersionCode < 0L) {
                     errors += "$prefix.compatibility.maxVersionCode must not be negative"
                 }
-                if (compatibility.minVersionCode != null && compatibility.maxVersionCode != null &&
-                    compatibility.minVersionCode > compatibility.maxVersionCode
+                if (minVersionCode != null && maxVersionCode != null &&
+                    minVersionCode > maxVersionCode
                 ) {
                     errors += "$prefix.compatibility has an inverted version-code range"
                 }
-                if (compatibility.minAndroidSdk != null && compatibility.minAndroidSdk < 1) {
+                if (minAndroidSdk != null && minAndroidSdk < 1) {
                     errors += "$prefix.compatibility.minAndroidSdk must be positive"
                 }
-                if (compatibility.maxAndroidSdk != null && compatibility.maxAndroidSdk < 1) {
+                if (maxAndroidSdk != null && maxAndroidSdk < 1) {
                     errors += "$prefix.compatibility.maxAndroidSdk must be positive"
                 }
-                if (compatibility.minAndroidSdk != null && compatibility.maxAndroidSdk != null &&
-                    compatibility.minAndroidSdk > compatibility.maxAndroidSdk
+                if (minAndroidSdk != null && maxAndroidSdk != null &&
+                    minAndroidSdk > maxAndroidSdk
                 ) {
                     errors += "$prefix.compatibility has an inverted Android SDK range"
                 }
@@ -56,6 +61,7 @@ object PatchCatalogValidator {
                     errors += "$prefix.compatibility contains an invalid signer fingerprint"
                 }
             }
+
             errors += PatchOptionValidator.validateDefinitions(patch.options).errors.map {
                 "$prefix: $it"
             }
