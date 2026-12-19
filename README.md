@@ -13,7 +13,7 @@ The first patch targets are fixed in this order:
 | 3 | Telegram | `org.telegram.messenger` | Google Play build |
 | 4 | Instagram | `com.instagram.android` | Official Play build |
 
-Telegram's direct-download build uses `org.telegram.messenger.web`; it will be handled as a separate compatibility profile, not treated as interchangeable with the Play build. Patch modules must declare exact target package IDs and supported app-version ranges. An app being listed here does not mean its patches are implemented yet.
+Telegram's direct-download build uses `org.telegram.messenger.web`; it is handled as a separate compatibility profile, not treated as interchangeable with the Play build. Patch modules must declare exact target package IDs and supported app-version ranges. An app being listed here does not mean its patches are implemented yet.
 
 ## Current implementation
 
@@ -27,10 +27,11 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it will be h
 - Exact package-profile recognition for the four initial targets, with Telegram Play/direct builds kept separate.
 - Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, and conflicts.
 - Create isolated per-job temporary workspaces with path-traversal rejection, symbolic-link protection, and scoped cleanup.
+- Keep target-specific patch folders for YouTube, YouTube Music, Telegram variants, and Instagram while sharing common logic in `core/`.
 - Study the Morphe Manager source/bundle workflow as an Android design reference; see [docs/morphe-manager-reference.md](docs/morphe-manager-reference.md).
 - GitHub Actions CI builds and tests the app, then updates the test APK in GitHub Releases.
 
-**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. Patch Manager currently selects declarative metadata and previews a dependency plan only. The next architecture stage is a signed executable patch-bundle format and an isolated Android patch process; no Morphe code is copied. Device-level testing of import and source refresh remains pending.
+**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. Patch Manager currently selects declarative metadata and previews a dependency plan only. The target folders are organizational scaffolds, not working patch implementations. The next architecture stage is a signed executable patch-bundle format and an isolated Android patch process; no Morphe code is copied. Device-level testing of import and source refresh remains pending.
 
 ## Repository layout
 
@@ -41,11 +42,16 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it will be h
 | core/patch-engine | Catalog parsing, validation, URL validation, plan resolution, and safe temporary workspaces |
 | features | Future Manager feature modules |
 | patches | Catalog schema and metadata |
-| patch-modules | Independent patch implementations |
+| patch-modules/youtube | YouTube-specific patch definitions and tests |
+| patch-modules/youtube-music | YouTube Music-specific patch definitions and tests |
+| patch-modules/telegram | Telegram Play and direct-download patch targets |
+| patch-modules/instagram | Instagram-specific patch definitions and tests |
 | integrations | APK source/import and optional Shizuku |
 | tools | Development and validation tools |
 | docs | Architecture and build documentation |
 | release notes | Release notes and template |
+
+Shared logic stays in `core/`; target folders must not contain duplicated common implementations. The target folders are documentation scaffolds until the patch API, executable bundle format, and backend are finalized.
 
 ## Build
 

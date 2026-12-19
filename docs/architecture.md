@@ -2,7 +2,7 @@
 
 ## Design
 
-KirinManager is one Android app with separate internal responsibilities for Manager UI, patch metadata, patch orchestration, package processing, integrations, and patch modules.
+KirinManager is one Android app with separate internal responsibilities for Manager UI, patch metadata, patch orchestration, package processing, integrations, and target-specific patch modules. It does not require one Git repository or one Android application per target.
 
 ## Current package-import flow
 
@@ -35,12 +35,28 @@ APK transformation and installation are not implemented.
 ## Module boundaries
 
 - app: Android entry point, Manager navigation, package import, source manager, and patch selection.
-- core/patch-api: stable patch/source/catalog metadata contracts.
-- core/patch-engine: catalog parsing, validation, source URL validation, and patch plan resolution.
+- core/patch-api: shared patch/source/catalog metadata contracts and target profiles.
+- core/patch-engine: shared catalog parsing, validation, source URL validation, patch plan resolution, and safe workspaces.
 - features: future Manager feature modules.
 - patches: catalog indexes and metadata.
-- patch-modules: patch-specific implementations.
+- patch-modules: target-specific patch definitions, compatibility declarations, resources, and tests. Shared logic must stay in core.
 - integrations: external package/source and optional privilege integrations.
+
+## Target-specific patch folders
+
+All targets live in this repository under `patch-modules/`:
+
+- `youtube/` — `com.google.android.youtube`
+- `youtube-music/` — `com.google.android.apps.youtube.music`
+- `telegram/google-play/` — `org.telegram.messenger`
+- `telegram/direct-download/` — `org.telegram.messenger.web`
+- `instagram/` — `com.instagram.android`
+
+These folders organize target-specific patch work; they are not separate apps, repositories, or Gradle modules. Telegram distributions remain separate because their package identities and compatibility must be verified independently.
+
+## Shared logic rule
+
+Implement reusable behavior once in `core/patch-api` or `core/patch-engine`. Target folders should contain only their app-specific definitions, resources, compatibility metadata, and tests. Do not copy the same parser, resolver, signer logic, archive validation, or workspace utilities into every target.
 
 ## Security
 
