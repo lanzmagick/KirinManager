@@ -39,7 +39,7 @@ APK transformation and installation are not implemented.
 - core/patch-engine: shared catalog parsing, validation, source URL validation, patch plan resolution, and safe workspaces.
 - features: future Manager feature modules.
 - patches: catalog indexes and metadata.
-- patch-modules: target-specific patch definitions, compatibility declarations, resources, and tests. Shared logic must stay in core.
+- patch-modules: four compiled target-specific Gradle modules. Each contributes its own patch definitions, compatibility declarations, resources, and tests while depending on the shared patch API. Shared logic must stay in core.
 - integrations: external package/source and optional privilege integrations.
 
 ## Target-specific patch folders
@@ -52,11 +52,11 @@ All targets live in this repository under `patch-modules/`:
 - `telegram/direct-download/` — `org.telegram.messenger.web`
 - `instagram/` — `com.instagram.android`
 
-These folders organize target-specific patch work; they are not separate apps, repositories, or Gradle modules. Telegram distributions remain separate because their package identities and compatibility must be verified independently.
+These are included Gradle modules compiled into the same Manager APK; they are not separate apps or repositories. Telegram distributions remain separate because their package identities and compatibility must be verified independently.
 
 ## Shared logic rule
 
-Implement reusable behavior once in `core/patch-api` or `core/patch-engine`. Target folders should contain only their app-specific definitions, resources, compatibility metadata, and tests. Do not copy the same parser, resolver, signer logic, archive validation, or workspace utilities into every target.
+Implement reusable behavior once in `core/patch-api` or `core/patch-engine`. Each app-specific Gradle module depends on the shared API and contributes only its own definitions, resources, compatibility metadata, and tests. The Manager loads the modules through `TargetPatchModuleRegistry`; `PatchModuleValidator` checks profile references and prevents patch package IDs from crossing module boundaries. Do not copy parsers, resolvers, signer logic, archive validation, or workspace utilities into target modules.
 
 ## Security
 

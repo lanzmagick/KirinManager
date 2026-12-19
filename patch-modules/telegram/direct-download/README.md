@@ -16,6 +16,6 @@ Reusable patch APIs and algorithms belong in shared `core` modules.
 
 ## Status
 
-[WIP] Folder scaffold only. No executable direct-download Telegram patches or APK transformation workflow is implemented.
+[WIP] The Telegram Gradle module compiles this target directory separately. No executable direct-download patches or APK transformation workflow is implemented.
 
 Enable this profile only after its package, version, signer, and patch compatibility are independently tested.

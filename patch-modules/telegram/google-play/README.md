@@ -14,6 +14,6 @@ Do not assume direct-download build compatibility. Reusable patch APIs and algor
 
 ## Status
 
-[WIP] Folder scaffold only. No executable Telegram patches or APK transformation workflow is implemented.
+[WIP] The Telegram Gradle module compiles this target directory separately. No executable Telegram Play patches or APK transformation workflow is implemented.
 
 Before enabling patches, verify package identity, version name/code, signer fingerprint, dependencies, conflicts, and physical-phone results.

@@ -14,8 +14,11 @@ INITIAL TARGET APPS — SCOPE LOCKED
 [WIP] Telegram (Google Play build) — package: org.telegram.messenger.
 [WIP] Instagram — package: com.instagram.android.
 [DONE] Treat Telegram direct-download build (org.telegram.messenger.web) as a separate package profile.
-[WIP] Create one target-specific folder per app under patch-modules/, with a separate Telegram folder for Google Play and direct-download compatibility.
+[DONE] Create one target-specific folder per app under patch-modules/, with a separate Telegram folder for Google Play and direct-download compatibility.
 [DONE] Keep shared patch models and logic in core modules rather than duplicating them in each target folder.
+[WIP] Convert YouTube, YouTube Music, Telegram, and Instagram into Gradle modules and register them in Manager.
+[WIP] Validate target module/profile mappings and reject patches whose package ID is outside their module.
+[WIP] Show registered target module status and patch-definition count in Patch Manager.
 [TODO] Verify version compatibility independently for Telegram Play and direct-download builds.
 [TODO] Build a version-compatibility matrix for each target from verified APK metadata and patch catalog declarations.
 [TODO] Keep patches isolated by target package and supported version range; never apply a patch merely because the app name matches.

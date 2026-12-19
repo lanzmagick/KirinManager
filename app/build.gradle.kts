@@ -33,10 +33,15 @@ android {
 dependencies {
     implementation(project(":core:patch-api"))
     implementation(project(":core:patch-engine"))
+    implementation(project(":patch-modules:youtube"))
+    implementation(project(":patch-modules:youtube-music"))
+    implementation(project(":patch-modules:telegram"))
+    implementation(project(":patch-modules:instagram"))
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     debugImplementation("androidx.compose.ui:ui-tooling")
+    testImplementation(kotlin("test"))
 }

@@ -14,7 +14,7 @@ Reusable patch APIs, catalog parsing, compatibility algorithms, and workspace lo
 
 ## Status
 
-[WIP] Folder scaffold only. No executable Instagram patches, APK transformation, rebuild, or signing workflow is implemented yet.
+[WIP] Gradle module and Manager registration are implemented. No executable Instagram patch definitions, APK transformation, rebuild, or signing workflow is implemented yet.
 
 ## Before implementation
 

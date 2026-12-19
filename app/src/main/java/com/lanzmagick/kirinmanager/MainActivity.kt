@@ -56,6 +56,7 @@ import com.lanzmagick.kirinmanager.data.PatchSourceRepository
 import com.lanzmagick.kirinmanager.patch.api.PatchDescriptor
 import com.lanzmagick.kirinmanager.patch.api.AppTargetRegistry
 import com.lanzmagick.kirinmanager.patch.api.PatchSource
+import com.lanzmagick.kirinmanager.patch.TargetPatchModuleRegistry
 import com.lanzmagick.kirinmanager.patch.engine.PatchPlanResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -584,6 +585,9 @@ private fun PatchManagerScreen(
     var planResult by remember { mutableStateOf<com.lanzmagick.kirinmanager.patch.engine.PatchPlanResult?>(null) }
     val target = packages.firstOrNull { it.packageName == targetPackage }
     val compatibleEntries = entries.filter { it.patch.targetPackage == targetPackage }
+    val targetPatchModule = remember(targetPackage) {
+        TargetPatchModuleRegistry.findByPackageName(targetPackage)
+    }
 
     LaunchedEffect(targetPackage) {
         planResult = null
@@ -631,6 +635,27 @@ private fun PatchManagerScreen(
                             },
                         )
                     }
+                }
+            }
+            item {
+                val module = targetPatchModule
+                if (module == null) {
+                    InfoCard(
+                        "No app-specific patch module",
+                        "This package has no dedicated patch module registered in KirinManager.",
+                    )
+                } else {
+                    val descriptor = module.descriptor
+                    InfoCard(
+                        descriptor.displayName + " patch module",
+                        "Registered for this target · " + descriptor.patches.size +
+                            " patch definition(s). " +
+                            if (descriptor.patches.isEmpty()) {
+                                "No executable patch definitions are available yet."
+                            } else {
+                                "Patch metadata is ready for compatibility checks."
+                            },
+                    )
                 }
             }
             item {

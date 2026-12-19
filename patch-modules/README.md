@@ -1,6 +1,6 @@
 # Target-specific patch modules
 
-KirinManager keeps one Android Manager and one shared patching architecture. This directory only organizes app-specific patch definitions and resources; it is not a collection of separate applications or repositories.
+KirinManager keeps one Android Manager and one shared patching architecture. Each target directory is an actual Gradle module that contributes its app-specific definitions to the single KirinManager application. The modules share the same API and engine; they are not separate applications or repositories.
 
 ## Layout
 
@@ -23,7 +23,7 @@ Do not duplicate common logic inside target folders.
 - A future runtime/backend belongs in a shared core module after its API and licensing are approved.
 - Target folders should contain only app-specific patch definitions, payload/resources, compatibility declarations, tests, and notes.
 
-The target folders are currently documentation scaffolds. They are not Gradle modules and are not included in `settings.gradle.kts`; the executable patch format and backend have not been selected yet.
+The four target modules are included in `settings.gradle.kts` and connected to the Manager through `TargetPatchModuleRegistry`. Their initial descriptors currently contain no executable patches; the executable bundle format and backend have not been selected yet.
 
 ## Target identity and safety
 

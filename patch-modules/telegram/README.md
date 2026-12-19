@@ -13,6 +13,6 @@ Do not share compatibility declarations, APK signer assumptions, or patch select
 
 ## Status
 
-[WIP] Folder scaffold only. Neither Telegram variant has executable patches or a working APK rebuild/signing flow.
+[WIP] Gradle module and Manager registration are implemented. The Google Play and direct-download target source directories are separate, but neither variant has executable patches or an APK rebuild/signing flow.
 
 Implement and validate the Google Play profile first. Treat direct-download support as a separate compatibility target.

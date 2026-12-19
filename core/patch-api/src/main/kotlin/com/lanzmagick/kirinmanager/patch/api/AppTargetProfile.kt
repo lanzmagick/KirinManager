@@ -1,11 +1,17 @@
 package com.lanzmagick.kirinmanager.patch.api
 
 /**
- * Identifies an app build by its exact Android package name.
- *
- * A display name is never used to infer compatibility. Different distributions
- * that use different package IDs are represented as separate profiles.
+ * Stable identifiers for the app distributions supported by KirinManager.
+ * Package names and display labels remain owned by [AppTargetRegistry].
  */
+object AppTargetIds {
+    const val YOUTUBE_PLAY = "youtube-play"
+    const val YOUTUBE_MUSIC_PLAY = "youtube-music-play"
+    const val TELEGRAM_PLAY = "telegram-play"
+    const val TELEGRAM_DIRECT = "telegram-direct"
+    const val INSTAGRAM_PLAY = "instagram-play"
+}
+
 data class AppTargetProfile(
     val id: String,
     val logicalAppId: String,
@@ -17,14 +23,12 @@ data class AppTargetProfile(
 
 /**
  * Canonical package identities for KirinManager's initial Android targets.
- *
- * This registry identifies app families only. It does not claim that a patch
- * exists or that a given app version is compatible with a patch.
+ * This registry does not claim that a patch exists or that a version is compatible.
  */
 object AppTargetRegistry {
     val profiles: List<AppTargetProfile> = listOf(
         AppTargetProfile(
-            id = "youtube-play",
+            id = AppTargetIds.YOUTUBE_PLAY,
             logicalAppId = "youtube",
             displayName = "YouTube",
             packageName = "com.google.android.youtube",
@@ -32,7 +36,7 @@ object AppTargetRegistry {
             isPrimary = true,
         ),
         AppTargetProfile(
-            id = "youtube-music-play",
+            id = AppTargetIds.YOUTUBE_MUSIC_PLAY,
             logicalAppId = "youtube-music",
             displayName = "YouTube Music",
             packageName = "com.google.android.apps.youtube.music",
@@ -40,7 +44,7 @@ object AppTargetRegistry {
             isPrimary = true,
         ),
         AppTargetProfile(
-            id = "telegram-play",
+            id = AppTargetIds.TELEGRAM_PLAY,
             logicalAppId = "telegram",
             displayName = "Telegram",
             packageName = "org.telegram.messenger",
@@ -48,7 +52,7 @@ object AppTargetRegistry {
             isPrimary = true,
         ),
         AppTargetProfile(
-            id = "instagram-play",
+            id = AppTargetIds.INSTAGRAM_PLAY,
             logicalAppId = "instagram",
             displayName = "Instagram",
             packageName = "com.instagram.android",
@@ -56,7 +60,7 @@ object AppTargetRegistry {
             isPrimary = true,
         ),
         AppTargetProfile(
-            id = "telegram-direct",
+            id = AppTargetIds.TELEGRAM_DIRECT,
             logicalAppId = "telegram",
             displayName = "Telegram",
             packageName = "org.telegram.messenger.web",
@@ -68,10 +72,11 @@ object AppTargetRegistry {
     private val profilesByPackageName: Map<String, AppTargetProfile> =
         profiles.associateBy(AppTargetProfile::packageName)
 
-    /** Four main app targets, in the agreed development priority order. */
     val primaryTargets: List<AppTargetProfile> = profiles.filter(AppTargetProfile::isPrimary)
 
-    /** Exact, case-sensitive Android package-name lookup. */
     fun findByPackageName(packageName: String): AppTargetProfile? =
         profilesByPackageName[packageName]
+
+    fun findById(profileId: String): AppTargetProfile? =
+        profiles.firstOrNull { it.id == profileId }
 }

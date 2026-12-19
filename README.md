@@ -27,7 +27,9 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it is handle
 - Exact package-profile recognition for the four initial targets, with Telegram Play/direct builds kept separate.
 - Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, and conflicts.
 - Create isolated per-job temporary workspaces with path-traversal rejection, symbolic-link protection, and scoped cleanup.
-- Keep target-specific patch folders for YouTube, YouTube Music, Telegram variants, and Instagram while sharing common logic in `core/`.
+- Compile separate YouTube, YouTube Music, Telegram, and Instagram Gradle modules into the same Manager APK; all common patch contracts and logic remain shared in `core/`.
+- Register all target modules in the Manager and validate that each patch package ID belongs to its owning module.
+- Show the selected app's registered target module and current patch-definition count in Patch Manager.
 - Study the Morphe Manager source/bundle workflow as an Android design reference; see [docs/morphe-manager-reference.md](docs/morphe-manager-reference.md).
 - GitHub Actions CI builds and tests the app, then updates the test APK in GitHub Releases.
 
@@ -42,16 +44,16 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it is handle
 | core/patch-engine | Catalog parsing, validation, URL validation, plan resolution, and safe temporary workspaces |
 | features | Future Manager feature modules |
 | patches | Catalog schema and metadata |
-| patch-modules/youtube | YouTube-specific patch definitions and tests |
-| patch-modules/youtube-music | YouTube Music-specific patch definitions and tests |
-| patch-modules/telegram | Telegram Play and direct-download patch targets |
-| patch-modules/instagram | Instagram-specific patch definitions and tests |
+| patch-modules/youtube | YouTube Gradle module and YouTube-specific patch definitions/tests |
+| patch-modules/youtube-music | YouTube Music Gradle module and target-specific patch definitions/tests |
+| patch-modules/telegram | Telegram Gradle module, with separate Play/direct-download source folders |
+| patch-modules/instagram | Instagram Gradle module and Instagram-specific patch definitions/tests |
 | integrations | APK source/import and optional Shizuku |
 | tools | Development and validation tools |
 | docs | Architecture and build documentation |
 | release notes | Release notes and template |
 
-Shared logic stays in `core/`; target folders must not contain duplicated common implementations. The target folders are documentation scaffolds until the patch API, executable bundle format, and backend are finalized.
+Shared logic stays in `core/`; target folders must not contain duplicated common implementations. The target Gradle modules and Manager registry are implemented, but their patch lists are currently empty until the executable bundle format and backend are finalized.
 
 ## Build
 
