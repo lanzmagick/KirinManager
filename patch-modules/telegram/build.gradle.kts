@@ -6,8 +6,11 @@ kotlin {
     jvmToolchain(17)
     sourceSets {
         main {
-            kotlin.srcDir("google-play/src/main/kotlin")
-            kotlin.srcDir("direct-download/src/main/kotlin")
+            kotlin.srcDirs(
+                "src/main",
+                "google-play",
+                "direct-download",
+            )
         }
     }
 }
