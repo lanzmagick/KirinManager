@@ -55,3 +55,16 @@ The core patch engine provides an isolated workspace manager. Each job gets a un
 ## Patch backend decision
 
 The Android patch-backend comparison is recorded in [patch-engine-assessment.md](patch-engine-assessment.md). No third-party patching runtime is currently integrated. The current catalog is metadata-only, and APK transformation, packaging, signing, and installation remain separate unfinished stages.
+
+## Morphe-inspired Android workflow (design reference)
+
+The detailed study is in [morphe-manager-reference.md](morphe-manager-reference.md). KirinManager will adopt the workflow ideas, not upstream source code:
+
+- Separate source bundles from target APKs. A bundle carries a manifest, executable patch payload, and compatibility declarations.
+- Verify the bundle archive and signer before activation; pin a source signing key and swap a new bundle atomically only after validation.
+- Derive patch availability from exact package, app version/build code, original signer, Android SDK, ABI, APK type, and form factor.
+- Offer a curated Simple flow and a configurable Expert flow with typed option validation and saved selections per app/source.
+- Run patch jobs in a separate Android process/service with structured requests/events, foreground progress, cancellation, and per-job workspaces.
+- Keep original APKs, output APKs, bundles, signing key, and temporary workspaces separate. Verify output before signing/install hand-off.
+
+The current JSON catalog remains metadata-only and must not be mistaken for executable patch code. A proposed Kirin bundle extension (`.kpb`) is not frozen until the manifest, signature, and patcher API contracts are specified.

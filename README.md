@@ -27,9 +27,10 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it will be h
 - Exact package-profile recognition for the four initial targets, with Telegram Play/direct builds kept separate.
 - Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, and conflicts.
 - Create isolated per-job temporary workspaces with path-traversal rejection, symbolic-link protection, and scoped cleanup.
+- Study the Morphe Manager source/bundle workflow as an Android design reference; see [docs/morphe-manager-reference.md](docs/morphe-manager-reference.md).
 - GitHub Actions CI builds and tests the app, then updates the test APK in GitHub Releases.
 
-**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. Patch Manager currently selects declarative metadata and previews a dependency plan only. Device-level testing of import and source refresh remains pending.
+**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. Patch Manager currently selects declarative metadata and previews a dependency plan only. The next architecture stage is a signed executable patch-bundle format and an isolated Android patch process; no Morphe code is copied. Device-level testing of import and source refresh remains pending.
 
 ## Repository layout
 

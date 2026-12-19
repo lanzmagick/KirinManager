@@ -32,13 +32,17 @@ PHASE 1 — MANAGER
 [WIP] Import a single APK through Android Storage Access Framework and copy it into private app storage.
 [WIP] Inspect package name, app label, version, split metadata, and signer SHA-256.
 [WIP] App Library list, package details, and safe removal.
-[WIP] Add HTTPS GitHub Raw catalog sources with persistence, enable/disable, refresh, cache, and removal.
-[WIP] Add Patch Manager Simple Mode and Expert Mode with target app filtering.
+[WIP] Add HTTPS GitHub Raw JSON metadata sources with persistence, enable/disable, refresh, cache, and removal (metadata-only interim format).
+[TODO] Add trusted remote/local executable patch bundles with manifest, signature verification, signer pinning, changelog, and atomic staging updates.
+[WIP] Keep the current Simple/Expert selection UI as a foundation with exact target filtering.
+[TODO] Complete Simple mode with curated defaults, recommended app version, original APK verification, and one-flow patching.
+[TODO] Complete Expert mode with categories/search, per-patch typed options, compatibility reasons, source tabs, and saved per-app/source selections.
 [WIP] Preview selected patch plans and show auto-included dependencies.
 [TODO] Device validation: valid APK, malformed file, picker cancellation, low storage, and removal.
 [TODO] Device validation: add/refresh/disable/remove a GitHub catalog source.
 [TODO] Persist package inventory metadata and improve duplicate/version grouping.
-[TODO] Add package compatibility status from patch catalogs.
+[TODO] Add package compatibility status from trusted bundle manifests.
+[TODO] Match target package, version name/code, original signer fingerprint, minSdk, ABI, APK type, and device form factor.
 
 PHASE 2 — PATCH ENGINE
 [DONE] Define declarative patch catalog schema v1.
@@ -46,24 +50,31 @@ PHASE 2 — PATCH ENGINE
 [DONE] Validate unique patch IDs, dependencies, and conflicts.
 [DONE] Restrict catalog source URLs to HTTPS raw.githubusercontent.com.
 [DONE] Resolve dependency-first patch plans and detect cycles, target mismatches, version incompatibility, duplicate IDs, and conflicts.
-[WIP] Evaluate the Android-native ReVanced Patcher candidate, license obligations, Maven access, and toolchain migration. See docs/patch-engine-assessment.md.
-[TODO] Select and integrate a license-compatible DEX/resource patch backend.
+[DONE] Study Morphe Manager's source/bundle, compatibility, Simple/Expert, patch runtime, signing, and storage workflows. See docs/morphe-manager-reference.md.
+[WIP] Compare patcher backends and runtime options (licensing, toolchain, package access, Android API compatibility, and phone memory limits); no upstream engine is integrated.
+[TODO] Choose and integrate a patch backend only after repository/library license and Android phone-runtime compatibility are verified.
 [DONE] Implement isolated patch workspaces with path-traversal rejection, symlink-safe resolution/cleanup, and scoped deletion; unit tests, Android Lint, and debug APK build passed in CI run #20.
-[TODO] Implement patch execution with progress, cancellation, and safe temporary workspaces.
+[TODO] Add a dedicated Android patcher process/service with structured request/event IPC and failure containment.
+[TODO] Implement patch execution with step/patch progress, foreground notification, memory/log reporting, cancellation, and safe workspaces.
 [TODO] Verify rebuilt package outputs and report failures clearly.
 
 PHASE 3 — PACKAGE PROCESSING
-[TODO] APKM/APKS/XAPK container inspection and split-set validation.
+[TODO] Verify original APK package/version/build code/signing certificate before patching.
+[TODO] APKM/APKS/XAPK container inspection and split-set validation, including ABI/locale/density filtering and OBB handling.
 [TODO] Rebuild and verify package output.
-[TODO] User-controlled APK signing.
-[TODO] Android installation hand-off for APK and split APK sets.
+[TODO] Add persistent user-controlled signing keystore with certificate fingerprint and secure export/import.
+[TODO] Sign and verify rebuilt APK output before installation.
+[TODO] Android installation hand-off for APK and split APK sets; use the standard installer first.
+[TODO] Add optional Shizuku/root installer adapters after the standard flow is stable.
 [TODO] Optional Shizuku integration with a non-Shizuku fallback where possible.
 
 PHASE 4 — PATCH ECOSYSTEM
 [TODO] Patch versioning, compatibility ranges, release notes, and rollback.
 [TODO] Patch-module template and validation tooling.
 [TODO] Harmless sample patch for end-to-end tests.
-[TODO] Cache management and update notifications.
+[TODO] Cache/storage management for original APKs, patched APKs, bundles, key, temp files, and workspaces.
+[TODO] Remote bundle update checks, stable/pre-release channels, changelog, repatch prompts, and update notifications.
+[TODO] Batch patch preflight/queue for multiple apps.
 
 PHASE 5 — QUALITY AND RELEASE
 [TODO] Unit and instrumentation tests for Android source persistence and UI state.

@@ -50,3 +50,24 @@ The matching minSdk is useful, but it does not make the builds or license automa
 6. Only then start target-specific patch modules, beginning with YouTube and then YouTube Music.
 
 Until these gates pass, KirinManager remains an APK manager with a metadata patch planner, not an APK patcher.
+
+## Additional workflow study: Morphe Manager
+
+Morphe Manager's current main branch was reviewed separately as an Android Manager reference. Its architecture is materially broader than adding a patch library:
+
+- Its `patcher-core` JVM module depends on `app.morphe:morphe-patcher` 2.9.0 and ARSCLib, and runs in a dedicated patcher service/process. The Manager uses structured request/event IPC and can choose ART or an embedded JVM runtime.
+- Executable patch bundles carry DEX entries. The Manager validates the complete archive and verifies/pins the bundle signing key before atomically installing an update.
+- Patch metadata carries package/version/build compatibility, original certificate fingerprints, options, categories, experimental targets, and installer/runtime availability.
+- The UI provides curated Simple mode and configurable Expert mode, including per-source choices and saved patch options.
+- The processing pipeline prepares APK/splits, applies patches, rebuilds, signs with a persistent key, then offers install/export/share.
+
+References:
+- https://github.com/MorpheApp/morphe-manager
+- https://github.com/MorpheApp/morphe-manager/tree/main/patcher-core
+- https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md
+- https://github.com/MorpheApp/morphe-manager/blob/main/docs/patching-process.md
+- https://github.com/MorpheApp/morphe-manager/blob/main/docs/backup-and-keystore.md
+
+Morphe Manager's repository is GPL-3.0 with additional Section 7 conditions and branding restrictions described in its README, LICENSE, and NOTICE. The patcher library artifact and its dependencies still need their own license review before any integration. KirinManager currently has no root LICENSE file, so neither Morphe nor ReVanced implementation code is copied or integrated.
+
+**Decision:** use Morphe as the end-to-end workflow reference. Keep patch-engine selection open until the KirinManager license, Android toolchain compatibility, runtime memory profile, and patch-bundle trust model are settled.
