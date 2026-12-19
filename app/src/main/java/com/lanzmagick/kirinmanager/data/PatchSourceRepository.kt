@@ -75,9 +75,12 @@ class PatchSourceRepository(context: Context) {
         val current = readSourcesLocked()
         if (current.none { it.id == sourceId }) return@synchronized false
 
+        val signerPinKey = SharedPreferencesBundleSignerPinStore.storageKeyForSource(sourceId)
+            ?: return@synchronized false
         preferences.edit()
             .putString(SOURCES_KEY, encodeSources(current.filterNot { it.id == sourceId }))
             .remove(cacheKey(sourceId))
+            .remove(signerPinKey)
             .apply()
         true
     }

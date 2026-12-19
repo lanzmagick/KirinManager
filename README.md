@@ -27,7 +27,8 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it is handle
 - Exact package-profile recognition for the four initial targets, with Telegram Play/direct builds kept separate.
 - Evaluate exact package, version code/name, signer SHA-256, Android SDK, ABI, APK input type, and device form factor before a patch can be selected; unknown required facts are treated as indeterminate.
 - Validate typed toggle, text, choice, slider, and color option definitions and user values.
-- Inspect provisional signed patch-bundle archives through a bounded ZIP stream, validate the manifest signature against a supplied pinned signer fingerprint, and hash every declared payload without extracting or executing it.
+- Inspect provisional signed patch-bundle archives through a bounded ZIP stream, validate the manifest signature against a source-pinned signer fingerprint, and hash every declared payload without extracting or executing it.
+- Persist source signer fingerprints with atomic first-use pinning, compare-and-set key rotation, explicit confirmation gates, and source-removal cleanup.
 - Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, compatibility failures, and conflicts.
 - Create isolated per-job temporary workspaces with path-traversal rejection, symbolic-link protection, and scoped cleanup.
 - Compile separate YouTube, YouTube Music, Telegram, and Instagram Gradle modules into the same Manager APK; all common patch contracts and logic remain shared in `core/`.
@@ -37,7 +38,7 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it is handle
 - Study the Morphe Manager source/bundle workflow as an Android design reference; see [docs/morphe-manager-reference.md](docs/morphe-manager-reference.md).
 - GitHub Actions CI builds and tests the app, then updates the test APK in GitHub Releases.
 
-**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. The Manager now validates compatibility and option metadata and previews plans only. The target Gradle modules are registered but their patch lists are empty; no app-specific patch payload is implemented yet. A provisional signed-bundle inspector is being developed, but persistent signer trust management, bundle activation, and payload execution are not implemented. The next stage is completing bundle trust/source management and selecting a license-compatible patch backend, then building the isolated Android patch process. No Morphe code or executable patch bundle is copied. Device-level validation remains pending.
+**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. The Manager now validates compatibility and option metadata and previews plans only. The target Gradle modules are registered but their patch lists are empty; no app-specific patch payload is implemented yet. The signed-bundle inspector and persistent signer-pin repository are implemented as core services, but the trust-confirmation UI, bundle library/activation, and payload execution are not implemented. The next stage is completing bundle trust/source management and selecting a license-compatible patch backend, then building the isolated Android patch process. No Morphe code or executable patch bundle is copied. Device-level validation remains pending.
 
 ## Repository layout
 

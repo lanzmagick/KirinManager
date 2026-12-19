@@ -48,7 +48,7 @@ The inspector requires the caller to provide the expected source-pinned fingerpr
 - No fingerprint supplied, but signature and payloads are valid: `TRUST_REQUIRED`; this is not activation permission.
 - Fingerprint mismatch, invalid signature, malformed metadata, unsafe paths, or digest mismatch: `REJECTED`.
 
-Persistent signer pin storage, explicit first-use approval, key rotation, source updates, and atomic bundle activation are separate unfinished Manager tasks.
+Source signer pins are stored in app-private preferences and are updated with compare-and-set semantics. First-use trust and key rotation are exposed through repository methods that require an explicit confirmation flag. The user-facing confirmation UI, bundle storage/activation, source release updates, and payload execution remain unfinished.
 
 ## Streaming and resource limits
 

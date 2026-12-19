@@ -91,7 +91,7 @@ object PatchBundleArchiveInspector {
         val undeclared = actualPayloadPaths - expectedPayloadPaths
         val missing = expectedPayloadPaths - actualPayloadPaths
         if (undeclared.isNotEmpty()) {
-            fail("Patch bundle contains undeclared payloads: " + undeclared.sorted().joinToString())
+            fail("Patch bundle contains undeclared files: " + undeclared.sorted().joinToString())
         }
         if (missing.isNotEmpty()) {
             fail("Patch bundle is missing declared payloads: " + missing.sorted().joinToString())

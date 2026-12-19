@@ -42,7 +42,8 @@ PHASE 1 — MANAGER
 [WIP] App Library list, package details, and safe removal.
 [WIP] Add HTTPS GitHub Raw JSON metadata sources with persistence, enable/disable, refresh, cache, and removal (metadata-only interim format).
 [WIP] Add provisional signed-bundle manifest parsing, streaming ZIP validation, signer fingerprint checking, and per-payload SHA-256 verification.
-[TODO] Add persistent source signer pins, explicit first-use trust/key-rotation UI, bundle activation, and atomic source updates.
+[WIP] Persist source signer pins and provide first-use/key-rotation trust APIs with atomic compare-and-set and source-removal cleanup.
+[TODO] Add user-facing first-use trust and key-rotation confirmation UI, bundle library/activation, and atomic source updates.
 [WIP] Keep the current Simple/Expert selection UI as a foundation with exact target filtering.
 [TODO] Complete Simple mode with curated defaults, recommended app version, original APK verification, and one-flow patching.
 [DONE] Add typed option editors and compatibility reasons to Expert mode.

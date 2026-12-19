@@ -75,7 +75,7 @@ The current bundle inspector is a bounded streaming validator, not an execution 
 
 The signature covers the exact raw manifest bytes. Each payload is streamed through SHA-256 and compared with its manifest entry. The inspector uses bounded ZIP streaming, rejects duplicate/unsafe/undeclared paths, applies archive/entry/total-size caps, and never extracts or executes bundle payloads.
 
-The caller must supply the expected pinned public-key fingerprint to obtain a `TRUSTED` result. Without a pin, the result is `TRUST_REQUIRED`; an unexpected signer is rejected. Persistent signer pins, first-use confirmation UI, key rotation, bundle source updates, activation, and payload execution are not implemented yet. The bundle layout and extension remain provisional pending the final backend/API decision. See [bundle format notes](../patches/catalog/BUNDLE_FORMAT.md).
+The caller must supply the expected pinned public-key fingerprint to obtain a `TRUSTED` result. Without a pin, the result is `TRUST_REQUIRED`; an unexpected signer is rejected. `SharedPreferencesBundleSignerPinStore` persists public signer fingerprints in the app-private source preferences, uses atomic compare-and-set writes, and removes a source pin together with its source. `BundleSignerTrustManager` separates first-use pinning from key rotation; `PatchBundleRepository` requires an explicit confirmation flag for both operations and supports inspecting an unpinned candidate to review a key change. The confirmation UI, bundle library/activation, source release updates, and payload execution are still not implemented. The bundle layout and extension remain provisional pending the final backend/API decision. See [bundle format notes](../patches/catalog/BUNDLE_FORMAT.md).
 
 ## Security
 
