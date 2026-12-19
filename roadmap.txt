@@ -19,6 +19,8 @@ INITIAL TARGET APPS — SCOPE LOCKED
 [WIP] Convert YouTube, YouTube Music, Telegram, and Instagram into Gradle modules and register them in Manager.
 [WIP] Validate target module/profile mappings and reject patches whose package ID is outside their module.
 [WIP] Show registered target module status and patch-definition count in Patch Manager.
+[WIP] Add compatibility-aware patch cards and disable patches that are incompatible or indeterminate.
+[WIP] Add Expert Mode editors for typed patch options and validate values before planning.
 [WIP] Keep all patch-modules source paths at a maximum of four slash separators and configure Kotlin source sets explicitly.
 [TODO] Verify version compatibility independently for Telegram Play and direct-download builds.
 [TODO] Build a version-compatibility matrix for each target from verified APK metadata and patch catalog declarations.
@@ -42,7 +44,7 @@ PHASE 1 — MANAGER
 [TODO] Add trusted remote/local executable patch bundles with manifest, signature verification, signer pinning, changelog, and atomic staging updates.
 [WIP] Keep the current Simple/Expert selection UI as a foundation with exact target filtering.
 [TODO] Complete Simple mode with curated defaults, recommended app version, original APK verification, and one-flow patching.
-[TODO] Complete Expert mode with categories/search, per-patch typed options, compatibility reasons, source tabs, and saved per-app/source selections.
+[WIP] Complete Expert mode with typed option editors and compatibility reasons; categories/search, source tabs, and saved per-app/source selections remain TODO.
 [WIP] Preview selected patch plans and show auto-included dependencies.
 [TODO] Device validation: valid APK, malformed file, picker cancellation, low storage, and removal.
 [TODO] Device validation: add/refresh/disable/remove a GitHub catalog source.
@@ -56,6 +58,9 @@ PHASE 2 — PATCH ENGINE
 [DONE] Validate unique patch IDs, dependencies, and conflicts.
 [DONE] Restrict catalog source URLs to HTTPS raw.githubusercontent.com.
 [DONE] Resolve dependency-first patch plans and detect cycles, target mismatches, version incompatibility, duplicate IDs, and conflicts.
+[WIP] Extend schema v1 with optional exact compatibility metadata for app version/build code, signer, SDK, ABI, APK type, and form factor.
+[WIP] Add a compatibility evaluator that fails closed when a declared requirement cannot be verified.
+[WIP] Add typed patch-option definitions, defaults, and value validation for toggle, text, choice, slider, and color controls.
 [DONE] Study Morphe Manager's source/bundle, compatibility, Simple/Expert, patch runtime, signing, and storage workflows. See docs/morphe-manager-reference.md.
 [WIP] Compare patcher backends and runtime options (licensing, toolchain, package access, Android API compatibility, and phone memory limits); no upstream engine is integrated.
 [TODO] Choose and integrate a patch backend only after repository/library license and Android phone-runtime compatibility are verified.

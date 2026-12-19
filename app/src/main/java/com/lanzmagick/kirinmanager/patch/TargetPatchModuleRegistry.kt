@@ -18,16 +18,21 @@ object TargetPatchModuleRegistry {
 
     val validationErrors: List<String> = PatchModuleValidator.validate(modules)
 
-    private val modulesByPackageName: Map<String, AppPatchModule> = buildMap {
-        val profilesById = AppTargetRegistry.profiles.associateBy { it.id }
-        modules.forEach { module ->
-            module.descriptor.targetProfileIds.forEach { profileId ->
-                profilesById[profileId]?.let { profile ->
-                    put(profile.packageName, module)
+    private val modulesByPackageName: Map<String, AppPatchModule> =
+        if (validationErrors.isNotEmpty()) {
+            emptyMap()
+        } else {
+            buildMap {
+                val profilesById = AppTargetRegistry.profiles.associateBy { it.id }
+                modules.forEach { module ->
+                    module.descriptor.targetProfileIds.forEach { profileId ->
+                        profilesById[profileId]?.let { profile ->
+                            put(profile.packageName, module)
+                        }
+                    }
                 }
             }
         }
-    }
 
     fun findByPackageName(packageName: String): AppPatchModule? =
         modulesByPackageName[packageName]

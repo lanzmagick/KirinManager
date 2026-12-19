@@ -1,5 +1,6 @@
 package com.lanzmagick.kirinmanager
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,10 +56,23 @@ import com.lanzmagick.kirinmanager.data.PackageImportException
 import com.lanzmagick.kirinmanager.data.PackageImportRepository
 import com.lanzmagick.kirinmanager.data.PatchSourceException
 import com.lanzmagick.kirinmanager.data.PatchSourceRepository
+import com.lanzmagick.kirinmanager.patch.api.PatchApkType
+import com.lanzmagick.kirinmanager.patch.api.PatchCompatibilityResult
+import com.lanzmagick.kirinmanager.patch.api.PatchCompatibilityState
 import com.lanzmagick.kirinmanager.patch.api.PatchDescriptor
+import com.lanzmagick.kirinmanager.patch.api.PatchFormFactor
+import com.lanzmagick.kirinmanager.patch.api.PatchTargetContext
+import com.lanzmagick.kirinmanager.patch.api.PatchOptionValue
+import com.lanzmagick.kirinmanager.patch.api.PatchOptionValidator
+import com.lanzmagick.kirinmanager.patch.api.TogglePatchOption
+import com.lanzmagick.kirinmanager.patch.api.TextPatchOption
+import com.lanzmagick.kirinmanager.patch.api.ChoicePatchOption
+import com.lanzmagick.kirinmanager.patch.api.SliderPatchOption
+import com.lanzmagick.kirinmanager.patch.api.ColorPatchOption
 import com.lanzmagick.kirinmanager.patch.api.AppTargetRegistry
 import com.lanzmagick.kirinmanager.patch.api.PatchSource
 import com.lanzmagick.kirinmanager.patch.TargetPatchModuleRegistry
+import com.lanzmagick.kirinmanager.patch.engine.PatchCompatibilityEvaluator
 import com.lanzmagick.kirinmanager.patch.engine.PatchPlanResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -560,12 +576,25 @@ private fun PatchManagerScreen(
     packages: List<ImportedPackage>,
     catalogs: List<CachedPatchCatalog>,
 ) {
-    val entries = remember(catalogs) {
-        catalogs.flatMap { cached ->
+    val targetPatchModule = remember(targetPackage) {
+        TargetPatchModuleRegistry.findByPackageName(targetPackage)
+    }
+    val entries = remember(catalogs, targetPatchModule) {
+        val remoteEntries = catalogs.flatMap { cached ->
             cached.catalog.patches.map { patch -> PatchCatalogEntry(cached.source, patch) }
         }
+        val module = targetPatchModule
+        val builtInEntries = module?.let { targetModule ->
+            val descriptor = targetModule.descriptor
+            val source = PatchSource(
+                id = "builtin:" + descriptor.id,
+                name = "Built-in · " + descriptor.displayName,
+                url = "builtin://modules/" + descriptor.id,
+            )
+            descriptor.patches.map { patch -> PatchCatalogEntry(source, patch) }
+        }.orEmpty()
+        builtInEntries + remoteEntries
     }
-    val availablePatches = remember(entries) { entries.map(PatchCatalogEntry::patch) }
     val duplicates = remember(entries) {
         entries.groupBy { it.patch.id }.filterValues { it.size > 1 }.keys
     }
@@ -575,21 +604,49 @@ private fun PatchManagerScreen(
     }
     var targetMenuExpanded by remember { mutableStateOf(false) }
     var expertMode by remember { mutableStateOf(false) }
-    var selectedIds by remember(entries, targetPackage) {
-        mutableStateOf(
-            entries.filter {
-                it.patch.targetPackage == targetPackage && it.patch.enabledByDefault
-            }.map { it.patch.id }.toSet(),
-        )
-    }
     var planResult by remember { mutableStateOf<com.lanzmagick.kirinmanager.patch.engine.PatchPlanResult?>(null) }
-    val target = packages.firstOrNull { it.packageName == targetPackage }
-    val compatibleEntries = entries.filter { it.patch.targetPackage == targetPackage }
-    val targetPatchModule = remember(targetPackage) {
-        TargetPatchModuleRegistry.findByPackageName(targetPackage)
+    var optionValues by remember {
+        mutableStateOf<Map<String, Map<String, PatchOptionValue>>>(emptyMap())
     }
 
-    LaunchedEffect(targetPackage) {
+    val target = packages.firstOrNull { it.packageName == targetPackage }
+    val configuration = LocalConfiguration.current
+    val targetContext = target?.let { imported ->
+        PatchTargetContext(
+            packageName = imported.packageName,
+            versionName = imported.versionName.takeUnless { it.equals("Unknown", ignoreCase = true) }.orEmpty(),
+            versionCode = imported.versionCode,
+            signerSha256 = imported.certificateSha256.toSet(),
+            androidSdk = Build.VERSION.SDK_INT,
+            supportedAbis = Build.SUPPORTED_ABIS.toSet(),
+            apkType = PatchApkType.APK_FILE,
+            formFactor = if (configuration.smallestScreenWidthDp >= 600) {
+                PatchFormFactor.TABLET
+            } else {
+                PatchFormFactor.PHONE
+            },
+        )
+    }
+    val targetEntries = entries.filter { it.patch.targetPackage == targetPackage }
+    val compatibilityResults = remember(targetEntries, targetContext) {
+        targetContext?.let { context ->
+            targetEntries.associate { entry ->
+                (entry.source.id + ":" + entry.patch.id) to
+                    PatchCompatibilityEvaluator.evaluate(entry.patch, context)
+            }
+        }.orEmpty()
+    }
+    val compatibleEntries = targetEntries.filter { entry ->
+        compatibilityResults[entry.source.id + ":" + entry.patch.id]?.isCompatible == true
+    }
+    var selectedIds by remember(targetEntries, compatibilityResults) {
+        mutableStateOf(
+            compatibleEntries.filter { it.patch.enabledByDefault }
+                .map { it.patch.id }
+                .toSet(),
+        )
+    }
+    LaunchedEffect(targetPackage, targetContext) {
         planResult = null
     }
 
@@ -639,7 +696,12 @@ private fun PatchManagerScreen(
             }
             item {
                 val module = targetPatchModule
-                if (module == null) {
+                if (TargetPatchModuleRegistry.validationErrors.isNotEmpty()) {
+                    InfoCard(
+                        "Patch module registry failed validation",
+                        TargetPatchModuleRegistry.validationErrors.joinToString("; "),
+                    )
+                } else if (module == null) {
                     InfoCard(
                         "No app-specific patch module",
                         "This package has no dedicated patch module registered in KirinManager.",
@@ -674,30 +736,50 @@ private fun PatchManagerScreen(
             }
             item {
                 Text(
-                    "Available patches (" + compatibleEntries.size + ")",
+                    "Compatible patches (" + compatibleEntries.size + " / " + targetEntries.size + ")",
                     style = MaterialTheme.typography.titleLarge,
                 )
+                val blockedCount = targetEntries.size - compatibleEntries.size
+                if (blockedCount > 0) {
+                    Text(
+                        "$blockedCount patch(es) are hidden from selection because their compatibility checks failed or could not be verified.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
-            if (compatibleEntries.isEmpty()) {
+            if (targetEntries.isEmpty()) {
                 item {
                     InfoCard(
-                        "No compatible catalog entries",
+                        "No target catalog entries",
                         "Refresh an enabled source or add a catalog containing patches for " + targetPackage + ".",
                     )
                 }
             } else {
                 items(
-                    compatibleEntries,
+                    targetEntries,
                     key = { entry -> entry.source.id + ":" + entry.patch.id },
                 ) { entry ->
+                    val compatibility = compatibilityResults[entry.source.id + ":" + entry.patch.id]
                     PatchSelectionCard(
                         entry = entry,
                         selected = entry.patch.id in selectedIds,
                         expertMode = expertMode,
-                        onCheckedChange = { checked ->
-                            selectedIds = if (checked) selectedIds + entry.patch.id
-                            else selectedIds - entry.patch.id
+                        compatibilityResult = compatibility,
+                        optionValues = optionValues[entry.source.id + ":" + entry.patch.id].orEmpty(),
+                        onOptionValueChanged = { optionId, value ->
+                            val entryKey = entry.source.id + ":" + entry.patch.id
+                            optionValues = optionValues + (
+                                entryKey to (optionValues[entryKey].orEmpty() + (optionId to value))
+                            )
                             planResult = null
+                        },
+                        onCheckedChange = { checked ->
+                            if (compatibility?.isCompatible == true) {
+                                selectedIds = if (checked) selectedIds + entry.patch.id
+                                else selectedIds - entry.patch.id
+                                planResult = null
+                            }
                         },
                     )
                 }
@@ -715,15 +797,27 @@ private fun PatchManagerScreen(
                 Button(
                     onClick = {
                         if (target != null) {
-                            planResult = PatchPlanResolver.resolve(
-                                availablePatches = availablePatches,
-                                selectedIds = selectedIds,
-                                targetPackage = target.packageName,
-                                targetVersion = target.versionName,
-                            )
+                            targetContext?.let { context ->
+                                val resolvedPlan = PatchPlanResolver.resolve(
+                                    availablePatches = targetEntries.map(PatchCatalogEntry::patch),
+                                    selectedIds = selectedIds,
+                                    target = context,
+                                )
+                                val optionErrors = resolvedPlan.orderedPatches.flatMap { patch ->
+                                    val sourceEntry = targetEntries.firstOrNull { it.patch.id == patch.id }
+                                    val entryKey = sourceEntry?.let { it.source.id + ":" + it.patch.id }
+                                    val values = entryKey?.let(optionValues::get).orEmpty()
+                                    PatchOptionValidator.validateValues(patch.options, values).errors.map {
+                                        "Patch '" + patch.id + "': " + it
+                                    }
+                                }
+                                planResult = resolvedPlan.copy(
+                                    errors = (resolvedPlan.errors + optionErrors).distinct(),
+                                )
+                            }
                         }
                     },
-                    enabled = target != null && selectedIds.isNotEmpty(),
+                    enabled = targetContext != null && selectedIds.isNotEmpty(),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Preview patch plan")
@@ -750,6 +844,9 @@ private fun PatchSelectionCard(
     entry: PatchCatalogEntry,
     selected: Boolean,
     expertMode: Boolean,
+    compatibilityResult: PatchCompatibilityResult?,
+    optionValues: Map<String, PatchOptionValue>,
+    onOptionValueChanged: (String, PatchOptionValue) -> Unit,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -760,6 +857,7 @@ private fun PatchSelectionCard(
             Checkbox(
                 checked = selected,
                 onCheckedChange = onCheckedChange,
+                enabled = compatibilityResult?.isCompatible == true,
             )
             Column(modifier = Modifier.weight(1f).padding(top = 10.dp)) {
                 Text(entry.patch.name, style = MaterialTheme.typography.titleMedium)
@@ -770,6 +868,24 @@ private fun PatchSelectionCard(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(entry.patch.description, style = MaterialTheme.typography.bodyMedium)
+                compatibilityResult?.takeIf { !it.isCompatible }?.let { result ->
+                    Text(
+                        if (result.state == PatchCompatibilityState.INDETERMINATE) {
+                            "Compatibility not verified"
+                        } else {
+                            "Not compatible with this APK/device"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    result.reasons.take(3).forEach { reason ->
+                        Text(
+                            reason,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
                 if (expertMode) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text("ID: " + entry.patch.id, style = MaterialTheme.typography.labelSmall)
@@ -799,7 +915,120 @@ private fun PatchSelectionCard(
                     if (entry.patch.changelog.isNotBlank()) {
                         Text("Changelog: " + entry.patch.changelog, style = MaterialTheme.typography.labelSmall)
                     }
+                    if (entry.patch.options.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text("Patch options", style = MaterialTheme.typography.titleSmall)
+                        entry.patch.options.forEach { option ->
+                            PatchOptionEditor(
+                                option = option,
+                                value = optionValues[option.id] ?: PatchOptionValidator.defaultValueFor(option),
+                                onValueChanged = { value -> onOptionValueChanged(option.id, value) },
+                            )
+                        }
+                    }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PatchOptionEditor(
+    option: com.lanzmagick.kirinmanager.patch.api.PatchOptionDefinition,
+    value: PatchOptionValue,
+    onValueChanged: (PatchOptionValue) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        when (option) {
+            is TogglePatchOption -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(option.label, style = MaterialTheme.typography.bodyMedium)
+                        if (option.description.isNotBlank()) {
+                            Text(option.description, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    Checkbox(
+                        checked = (value as? PatchOptionValue.Toggle)?.value ?: option.defaultValue,
+                        onCheckedChange = { onValueChanged(PatchOptionValue.Toggle(it)) },
+                    )
+                }
+            }
+
+            is TextPatchOption -> {
+                TextField(
+                    value = (value as? PatchOptionValue.Text)?.value ?: option.defaultValue,
+                    onValueChange = { onValueChanged(PatchOptionValue.Text(it)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(option.label) },
+                    supportingText = {
+                        Text(option.description.ifBlank { "Length: ${option.minLength}–${option.maxLength}" })
+                    },
+                    singleLine = true,
+                )
+            }
+
+            is ChoicePatchOption -> {
+                var expanded by remember(option.id) { mutableStateOf(false) }
+                val selectedValue = (value as? PatchOptionValue.Choice)?.value ?: option.defaultValue
+                val selectedLabel = option.choices.firstOrNull { it.value == selectedValue }?.label
+                    ?: option.defaultValue
+                Text(option.label, style = MaterialTheme.typography.bodyMedium)
+                if (option.description.isNotBlank()) {
+                    Text(option.description, style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { expanded = true }) {
+                    Text(selectedLabel)
+                }
+                DropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false },
+                ) {
+                    option.choices.forEach { choice ->
+                        DropdownMenuItem(
+                            text = { Text(choice.label) },
+                            onClick = {
+                                onValueChanged(PatchOptionValue.Choice(choice.value))
+                                expanded = false
+                            },
+                        )
+                    }
+                }
+            }
+
+            is SliderPatchOption -> {
+                val sliderValue = (value as? PatchOptionValue.Slider)?.value ?: option.defaultValue
+                Text(option.label + ": " + sliderValue.toString(), style = MaterialTheme.typography.bodyMedium)
+                if (option.description.isNotBlank()) {
+                    Text(option.description, style = MaterialTheme.typography.bodySmall)
+                }
+                Slider(
+                    value = sliderValue.toFloat(),
+                    onValueChange = { onValueChanged(PatchOptionValue.Slider(it.toDouble())) },
+                    valueRange = option.minValue.toFloat()..option.maxValue.toFloat(),
+                    steps = (((option.maxValue - option.minValue) / option.step).toInt() - 1)
+                        .coerceAtLeast(0),
+                )
+            }
+
+            is ColorPatchOption -> {
+                TextField(
+                    value = (value as? PatchOptionValue.Color)?.value ?: option.defaultValue,
+                    onValueChange = { onValueChanged(PatchOptionValue.Color(it)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text(option.label) },
+                    supportingText = {
+                        Text(option.description.ifBlank { "Use #RRGGBB or #AARRGGBB." })
+                    },
+                    singleLine = true,
+                )
             }
         }
     }

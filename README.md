@@ -22,18 +22,21 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it is handle
 - Copy imported APKs into private app storage with a 1 GiB size limit.
 - Inspect package name, app label, version, split metadata, and signer certificate SHA-256.
 - Add HTTPS GitHub Raw JSON catalog sources, enable/disable them, refresh, cache, and remove them.
-- Parse catalog schema v1 with bounded size/count and strict field validation.
+- Parse catalog schema v1 with bounded size/count, strict validation, optional APK/device compatibility metadata, and typed patch options.
 - Patch Manager Simple Mode and Expert Mode with target-package filtering.
 - Exact package-profile recognition for the four initial targets, with Telegram Play/direct builds kept separate.
-- Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, and conflicts.
+- Evaluate exact package, version code/name, signer SHA-256, Android SDK, ABI, APK input type, and device form factor before a patch can be selected; unknown required facts are treated as indeterminate.
+- Validate typed toggle, text, choice, slider, and color option definitions and user values.
+- Preview dependency-first patch plans and detect unknown dependencies, cycles, duplicate IDs, unsupported app versions, compatibility failures, and conflicts.
 - Create isolated per-job temporary workspaces with path-traversal rejection, symbolic-link protection, and scoped cleanup.
 - Compile separate YouTube, YouTube Music, Telegram, and Instagram Gradle modules into the same Manager APK; all common patch contracts and logic remain shared in `core/`.
 - Register all target modules in the Manager and validate that each patch package ID belongs to its owning module.
 - Show the selected app's registered target module and current patch-definition count in Patch Manager.
+- Expert Mode exposes typed patch option controls; option values are validated before a plan is accepted.
 - Study the Morphe Manager source/bundle workflow as an Android design reference; see [docs/morphe-manager-reference.md](docs/morphe-manager-reference.md).
 - GitHub Actions CI builds and tests the app, then updates the test APK in GitHub Releases.
 
-**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. Patch Manager currently selects declarative metadata and previews a dependency plan only. The target folders are organizational scaffolds, not working patch implementations. The next architecture stage is a signed executable patch-bundle format and an isolated Android patch process; no Morphe code is copied. Device-level testing of import and source refresh remains pending.
+**Important:** KirinManager still does not modify DEX/resources, rebuild APKs, sign patched output, or install split packages. The Manager now validates compatibility and option metadata and previews plans only. The target Gradle modules are registered but their patch lists are empty; no app-specific patch payload is implemented yet. The next stage is selecting a license-compatible patch backend, then building a signed executable bundle and isolated Android patch process. No Morphe code or executable patch bundle is copied. Device-level validation remains pending.
 
 ## Repository layout
 
@@ -41,7 +44,7 @@ Telegram's direct-download build uses `org.telegram.messenger.web`; it is handle
 | --- | --- |
 | app | Android Manager UI, APK import, and catalog source storage |
 | core/patch-api | Shared patch, catalog, and source contracts |
-| core/patch-engine | Catalog parsing, validation, URL validation, plan resolution, and safe temporary workspaces |
+| core/patch-engine | Catalog and typed metadata parsing, compatibility evaluation, plan resolution, and safe temporary workspaces |
 | features | Future Manager feature modules |
 | patches | Catalog schema and metadata |
 | patch-modules/youtube | YouTube Gradle module and YouTube-specific patch definitions/tests |

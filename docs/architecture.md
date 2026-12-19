@@ -18,10 +18,11 @@ The importer currently accepts single APK files only. Split bundle extraction an
 1. A user adds a GitHub raw JSON catalog URL.
 2. The source manager accepts only HTTPS URLs on raw.githubusercontent.com and limits downloads to 1 MiB.
 3. Catalog schema v1 is parsed and validated. Patch IDs must be unique within a catalog, and dependency/conflict references must resolve.
-4. The user chooses an imported APK and selects compatible patch metadata.
-5. The planner checks target package/version, resolves dependencies, detects cycles and conflicts, and returns dependency-first order.
+4. The user chooses an imported APK and loads patch metadata for the exact package.
+5. The compatibility evaluator checks package, app version/build code, signer SHA-256, device SDK/ABI, APK input type, and form factor. When a required fact is missing, the result is indeterminate and the patch is disabled.
+6. The planner resolves dependencies, detects cycles/conflicts, and returns dependency-first order. Typed option definitions and user overrides are validated before the plan is accepted.
 
-Catalogs contain metadata only. They are untrusted input and cannot execute code. A successful plan is a preview, not an APK modification.
+Catalogs contain metadata only. They are untrusted input and cannot execute code. Schema v1 supports optional compatibility constraints and typed toggle/text/choice/slider/color options while retaining backward compatibility with older metadata-only catalogs. A successful plan is a preview, not an APK modification.
 
 ## Planned patching data flow
 
@@ -36,7 +37,7 @@ APK transformation and installation are not implemented.
 
 - app: Android entry point, Manager navigation, package import, source manager, and patch selection.
 - core/patch-api: shared patch/source/catalog metadata contracts and target profiles.
-- core/patch-engine: shared catalog parsing, validation, source URL validation, patch plan resolution, and safe workspaces.
+- core/patch-engine: shared catalog and patch-metadata parsing, validation, source URL validation, compatibility evaluation, plan resolution, and safe workspaces.
 - features: future Manager feature modules.
 - patches: catalog indexes and metadata.
 - patch-modules: four compiled target-specific Gradle modules. Each contributes its own patch definitions, compatibility declarations, resources, and tests while depending on the shared patch API. Shared logic must stay in core.
@@ -57,6 +58,12 @@ These are included Gradle modules compiled into the same Manager APK; they are n
 ## Shared logic rule
 
 Implement reusable behavior once in `core/patch-api` or `core/patch-engine`. Each app-specific Gradle module depends on the shared API and contributes only its own definitions, resources, compatibility metadata, and tests. The Manager loads the modules through `TargetPatchModuleRegistry`; `PatchModuleValidator` checks profile references and prevents patch package IDs from crossing module boundaries. Do not copy parsers, resolvers, signer logic, archive validation, or workspace utilities into target modules.
+
+## Compatibility and option validation
+
+`PatchCompatibilityEvaluator` compares an exact package ID against the imported APK and device context. Declared version-code/name, signer, SDK, ABI, APK-type, and form-factor limits are enforced before selection. Missing data for a declared requirement is reported as `INDETERMINATE`, not silently accepted. `PatchPlanResolver` also requires a full device context whenever a patch declares these constraints.
+
+`PatchOptionValidator` validates option IDs, definitions, defaults, and typed overrides. Schema v1 accepts toggle, text, choice, slider, and color controls. Options are validated again immediately before a plan is shown. These values are still metadata; they do not execute code.
 
 ## Security
 

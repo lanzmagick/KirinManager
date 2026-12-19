@@ -77,6 +77,29 @@ class PatchModuleValidatorTest {
     }
 
     @Test
+    fun rejectsProfileAssignedToMultipleModules() {
+        val modules = listOf(
+            TestModule(
+                PatchModuleDescriptor(
+                    id = "youtube",
+                    displayName = "YouTube",
+                    targetProfileIds = setOf(AppTargetIds.YOUTUBE_PLAY),
+                ),
+            ),
+            TestModule(
+                PatchModuleDescriptor(
+                    id = "another-youtube",
+                    displayName = "Duplicate YouTube",
+                    targetProfileIds = setOf(AppTargetIds.YOUTUBE_PLAY),
+                ),
+            ),
+        )
+
+        val errors = PatchModuleValidator.validate(modules)
+        assertContains(errors.joinToString(), "registered by both")
+    }
+
+    @Test
     fun rejectsDuplicateModuleAndPatchIds() {
         val first = TestModule(
             PatchModuleDescriptor(

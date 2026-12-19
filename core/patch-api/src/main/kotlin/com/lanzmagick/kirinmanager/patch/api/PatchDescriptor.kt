@@ -14,4 +14,6 @@ data class PatchDescriptor(
     val category: String = "General",
     val author: String = "",
     val changelog: String = "",
+    val compatibility: PatchCompatibility? = null,
+    val options: List<PatchOptionDefinition> = emptyList(),
 )

@@ -1,6 +1,9 @@
 package com.lanzmagick.kirinmanager.patch.engine
 
+import com.lanzmagick.kirinmanager.patch.api.PatchApkType
+import com.lanzmagick.kirinmanager.patch.api.PatchCompatibility
 import com.lanzmagick.kirinmanager.patch.api.PatchDescriptor
+import com.lanzmagick.kirinmanager.patch.api.PatchTargetContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -88,5 +91,77 @@ class PatchPlanResolverTest {
         )
         assertFalse(result.isValid)
         assertTrue(result.errors.any { "provided more than once" in it })
+    }
+
+    @Test
+    fun requiresDeviceContextWhenPatchDeclaresCompatibilityConstraints() {
+        val constrained = patch("strict").copy(
+            compatibility = PatchCompatibility(minVersionCode = 100L),
+        )
+
+        val withoutContext = PatchPlanResolver.resolve(
+            listOf(constrained),
+            setOf("strict"),
+            "com.example.video",
+            "5.0.0",
+        )
+
+        assertFalse(withoutContext.isValid)
+        assertTrue(withoutContext.errors.any { "requires full APK/device compatibility context" in it })
+    }
+
+    @Test
+    fun resolvesPatchWhenFullDeviceContextSatisfiesConstraints() {
+        val constrained = patch("strict").copy(
+            compatibility = PatchCompatibility(
+                minVersionCode = 100L,
+                maxVersionCode = 200L,
+                supportedApkTypes = setOf(PatchApkType.APK_FILE),
+            ),
+        )
+        val context = PatchTargetContext(
+            packageName = "com.example.video",
+            versionName = "5.0.0",
+            versionCode = 150L,
+            signerSha256 = emptySet(),
+            androidSdk = 35,
+            supportedAbis = setOf("arm64-v8a"),
+            apkType = PatchApkType.APK_FILE,
+            formFactor = null,
+        )
+
+        val result = PatchPlanResolver.resolve(
+            listOf(constrained),
+            setOf("strict"),
+            context,
+        )
+
+        assertTrue(result.isValid, result.errors.joinToString())
+    }
+
+    @Test
+    fun rejectsPatchWhenDeviceContextDoesNotSatisfyConstraints() {
+        val constrained = patch("strict").copy(
+            compatibility = PatchCompatibility(minVersionCode = 200L),
+        )
+        val context = PatchTargetContext(
+            packageName = "com.example.video",
+            versionName = "5.0.0",
+            versionCode = 150L,
+            signerSha256 = emptySet(),
+            androidSdk = 35,
+            supportedAbis = setOf("arm64-v8a"),
+            apkType = PatchApkType.APK_FILE,
+            formFactor = null,
+        )
+
+        val result = PatchPlanResolver.resolve(
+            listOf(constrained),
+            setOf("strict"),
+            context,
+        )
+
+        assertFalse(result.isValid)
+        assertTrue(result.errors.any { "below minimum" in it })
     }
 }

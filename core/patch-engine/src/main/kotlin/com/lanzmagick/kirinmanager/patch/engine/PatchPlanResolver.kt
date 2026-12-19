@@ -1,6 +1,7 @@
 package com.lanzmagick.kirinmanager.patch.engine
 
 import com.lanzmagick.kirinmanager.patch.api.PatchDescriptor
+import com.lanzmagick.kirinmanager.patch.api.PatchTargetContext
 
 data class PatchPlanResult(
     val orderedPatches: List<PatchDescriptor>,
@@ -18,6 +19,7 @@ object PatchPlanResolver {
         selectedIds: Set<String>,
         targetPackage: String,
         targetVersion: String,
+        targetContext: PatchTargetContext? = null,
     ): PatchPlanResult {
         val errors = linkedSetOf<String>()
         if (selectedIds.isEmpty()) errors += "Select at least one patch."
@@ -53,10 +55,18 @@ object PatchPlanResolver {
             }
 
             if (patch.targetPackage != targetPackage) {
-                errors += "Patch '" + patch.id + "' targets " + patch.targetPackage + ", not " + targetPackage + "."
+                errors += "Patch '${patch.id}' targets ${patch.targetPackage}, not $targetPackage."
             }
             if (patch.supportedAppVersions.isNotEmpty() && targetVersion !in patch.supportedAppVersions) {
-                errors += "Patch '" + patch.id + "' does not support app version " + targetVersion + "."
+                errors += "Patch '${patch.id}' does not support app version $targetVersion."
+            }
+            if (patch.compatibility != null && targetContext == null) {
+                errors += "Patch '${patch.id}' requires full APK/device compatibility context."
+            } else if (targetContext != null) {
+                val compatibility = PatchCompatibilityEvaluator.evaluate(patch, targetContext)
+                compatibility.reasons.forEach { reason ->
+                    errors += "Patch '${patch.id}' is not compatible: $reason"
+                }
             }
 
             states[id] = VisitState.VISITING
@@ -76,7 +86,7 @@ object PatchPlanResolver {
                 val pair = listOf(patch.id, conflictId).sorted()
                 val key = pair[0] to pair[1]
                 if (checkedConflicts.add(key)) {
-                    errors += "Patches '" + key.first + "' and '" + key.second + "' conflict."
+                    errors += "Patches '${key.first}' and '${key.second}' conflict."
                 }
             }
         }
@@ -84,6 +94,24 @@ object PatchPlanResolver {
         val distinctOrdered = ordered.distinctBy(PatchDescriptor::id)
         val autoIncluded = distinctOrdered.map(PatchDescriptor::id).filterNot(selectedIds::contains).toSet()
         return PatchPlanResult(distinctOrdered, autoIncluded, errors.toList())
+    }
+
+    /**
+     * Resolves metadata dependencies and then evaluates every selected/dependency
+     * against the inspected APK and device. Unknown facts never pass a constraint.
+     */
+    fun resolve(
+        availablePatches: List<PatchDescriptor>,
+        selectedIds: Set<String>,
+        target: PatchTargetContext,
+    ): PatchPlanResult {
+        return resolve(
+            availablePatches = availablePatches,
+            selectedIds = selectedIds,
+            targetPackage = target.packageName,
+            targetVersion = target.versionName,
+            targetContext = target,
+        )
     }
 
     private enum class VisitState { VISITING, COMPLETE }

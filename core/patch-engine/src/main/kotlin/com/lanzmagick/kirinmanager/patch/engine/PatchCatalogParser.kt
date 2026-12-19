@@ -25,7 +25,7 @@ object PatchCatalogParser {
     private val PATCH_FIELDS = setOf(
         "id", "targetPackage", "name", "description", "version",
         "category", "author", "changelog", "supportedAppVersions",
-        "dependencies", "conflicts", "enabledByDefault",
+        "dependencies", "conflicts", "enabledByDefault", "compatibility", "options",
     )
 
     fun parse(content: String): CatalogParseResult {
@@ -88,6 +88,10 @@ object PatchCatalogParser {
             val dependencies = readStringSet(item, "dependencies", "$path.dependencies", errors)
             val conflicts = readStringSet(item, "conflicts", "$path.conflicts", errors)
             val enabledByDefault = readBoolean(item, "enabledByDefault", "$path.enabledByDefault", errors)
+            val compatibilityResult = PatchMetadataParser.parseCompatibility(item.get("compatibility"))
+            val optionsResult = PatchMetadataParser.parseOptions(item.get("options"))
+            errors += compatibilityResult.errors.map { "$path.$it" }
+            errors += optionsResult.errors.map { "$path.$it" }
 
             patches += PatchDescriptor(
                 id = id,
@@ -102,6 +106,8 @@ object PatchCatalogParser {
                 category = category,
                 author = author,
                 changelog = changelog,
+                compatibility = compatibilityResult.value,
+                options = optionsResult.value.orEmpty(),
             )
         }
 
