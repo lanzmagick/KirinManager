@@ -65,6 +65,18 @@ Implement reusable behavior once in `core/patch-api` or `core/patch-engine`. Eac
 
 `PatchOptionValidator` validates option IDs, definitions, defaults, and typed overrides. Schema v1 accepts toggle, text, choice, slider, and color controls. Options are validated again immediately before a plan is shown. These values are still metadata; they do not execute code.
 
+## Provisional signed-bundle inspection
+
+The current bundle inspector is a bounded streaming validator, not an execution engine. The provisional archive layout contains:
+
+- `META-INF/kirin/manifest.json` — bundle identity, patch API version, patch metadata, and declared payload paths/sizes/SHA-256 digests.
+- `META-INF/kirin/signature.json` — `SHA256withECDSA`, an X.509-encoded EC public key, and a detached signature.
+- `payload/**` — inert patch payload bytes referenced by the manifest.
+
+The signature covers the exact raw manifest bytes. Each payload is streamed through SHA-256 and compared with its manifest entry. The inspector uses bounded ZIP streaming, rejects duplicate/unsafe/undeclared paths, applies archive/entry/total-size caps, and never extracts or executes bundle payloads.
+
+The caller must supply the expected pinned public-key fingerprint to obtain a `TRUSTED` result. Without a pin, the result is `TRUST_REQUIRED`; an unexpected signer is rejected. Persistent signer pins, first-use confirmation UI, key rotation, bundle source updates, activation, and payload execution are not implemented yet. The bundle layout and extension remain provisional pending the final backend/API decision. See [bundle format notes](../patches/catalog/BUNDLE_FORMAT.md).
+
 ## Security
 
 Treat APK archives, remote catalogs, patch bundles, and patch implementations as untrusted. The importer limits file size, streams to private storage, validates package metadata through Android, and prevents filename traversal when removing imports. The source manager uses HTTPS, a host allowlist, timeouts, and a strict download-size limit.
